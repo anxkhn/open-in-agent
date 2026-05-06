@@ -56,12 +56,12 @@ If you just want a badge in a README or a link in plain HTML, use the hosted ser
 **GitHub README badge:**
 
 ```markdown
-[![Open in Claude Code](https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli)](claude-cli://open?q=YOUR%20PROMPT%20HERE)
+[![Open in Claude Code](https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli)](https://open-in-agent.anaskhaaan-28.workers.dev/open/claude-cli?prompt=Hello%20from%20Anas%20Khan.%20Hope%20you%20enjoy%20using%20open-in-agent.)
 ```
 
-[![Open in Claude Code](https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli)](claude-cli://open?q=YOUR%20PROMPT%20HERE)
+[![Open in Claude Code](https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli)](https://open-in-agent.anaskhaaan-28.workers.dev/open/claude-cli?prompt=Hello%20from%20Anas%20Khan.%20Hope%20you%20enjoy%20using%20open-in-agent.)
 
-The badge image is hosted by the worker, but the link target should usually be the agent deep link directly. Use the worker `/open/{agent}` route only when you specifically want an intermediate browser page with an install link.
+The badge image is hosted by the worker. GitHub README links should use the HTTPS `/open/{agent}` route because GitHub-hosted pages do not reliably navigate to custom app URI schemes from markdown. In HTML pages you control, direct agent deep links are still preferred.
 
 **HTML:**
 
@@ -370,10 +370,6 @@ if (AGENTS['agent'].isDraft) {
   // show a "proposed standard" indicator
 }
 ```
-
-## A note on `agents://`
-
-The `agents://` URI scheme used by [xurl](https://github.com/Xuanwo/xurl) is an unrelated local CLI convention for reading and writing AI agent conversation history on disk. It uses `agents://` (plural); the IETF draft above uses `agent://` (singular). The two share no authors, no registry, and no design relationship.
 
 ## License
 
