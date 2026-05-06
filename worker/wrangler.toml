@@ -3,4 +3,4 @@ main = "src/index.ts"
 compatibility_date = "2024-11-01"
 
 [vars]
-DOCS_URL = "https://open-in-agent.dev"
+DOCS_URL = "https://open-in-agent.anaskhaaan-28.workers.dev"

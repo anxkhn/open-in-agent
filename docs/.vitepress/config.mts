@@ -10,6 +10,9 @@ export default defineConfig({
     ['meta', { name: 'og:title', content: 'open-in-agent' }],
     ['meta', { name: 'og:description', content: 'React buttons that open tasks in AI coding agents via deep links' }],
     ['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap' }],
   ],
 
   themeConfig: {
@@ -20,6 +23,7 @@ export default defineConfig({
       { text: 'Guide', link: '/guide' },
       { text: 'Agents', link: '/agents' },
       { text: 'API', link: '/api' },
+      { text: 'Builder', link: '/builder' },
       {
         text: 'npm',
         link: 'https://www.npmjs.com/package/open-in-agent',
@@ -49,6 +53,7 @@ export default defineConfig({
         items: [
           { text: 'All agents', link: '/agents' },
           { text: 'API reference', link: '/api' },
+          { text: 'Badge builder', link: '/builder' },
         ],
       },
     ],

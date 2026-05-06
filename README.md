@@ -23,23 +23,23 @@ Covers all 17 agents, all three themes, split button, payload, callback URL, and
 
 ## Embed anywhere (no install)
 
-If you just want a badge in a README or a link in plain HTML, use the hosted service at `https://open-in-agent.dev`. No npm, no React.
+If you just want a badge in a README or a link in plain HTML, use the hosted service at `https://open-in-agent.anaskhaaan-28.workers.dev`. No npm, no React.
 
 **GitHub README badge:**
 
 ```markdown
-[![Open in Claude Code](https://open-in-agent.dev/badge/claude-cli)](https://open-in-agent.dev/open/claude-cli?prompt=YOUR+PROMPT+HERE)
+[![Open in Claude Code](https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli)](https://open-in-agent.anaskhaaan-28.workers.dev/open/claude-cli?prompt=YOUR+PROMPT+HERE)
 ```
 
-[![Open in Claude Code](https://open-in-agent.dev/badge/claude-cli)](https://open-in-agent.dev/open/claude-cli?prompt=YOUR+PROMPT+HERE)
+[![Open in Claude Code](https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli)](https://open-in-agent.anaskhaaan-28.workers.dev/open/claude-cli?prompt=YOUR+PROMPT+HERE)
 
 Clicking the badge opens a redirect page that auto-triggers the deep link. Users who don't have the agent installed see a download link.
 
 **HTML:**
 
 ```html
-<a href="https://open-in-agent.dev/open/claude?prompt=Fix+the+failing+tests">
-  <img src="https://open-in-agent.dev/badge/claude" alt="Open in Claude" />
+<a href="https://open-in-agent.anaskhaaan-28.workers.dev/open/claude?prompt=Fix+the+failing+tests">
+  <img src="https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude" alt="Open in Claude" />
 </a>
 ```
 
