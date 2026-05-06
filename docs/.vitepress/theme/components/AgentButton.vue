@@ -43,7 +43,7 @@ async function handleClick() {
   <button
     class="agent-btn"
     :class="[`theme-${theme}`]"
-    :style="theme === 'colorful' ? { background: def.color, color: def.textColor, borderColor: def.color } : {}"
+    :style="theme === 'colorful' ? { '--agent-color': def.color } : {}"
     @click="handleClick"
     :title="justCopied ? 'Prompt copied to clipboard' : displayLabel"
   >
@@ -62,21 +62,34 @@ async function handleClick() {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  min-height: 36px;
+  padding: 7px 12px;
   border: 1px solid transparent;
   border-radius: 6px;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 500;
   font-family: 'Instrument Sans', sans-serif;
   letter-spacing: 0;
   cursor: pointer;
-  transition: opacity 0.15s, transform 0.12s;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
   white-space: nowrap;
   line-height: 1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
-.agent-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+.agent-btn:hover { transform: translateY(-1px); }
 .agent-btn:active { transform: translateY(0); }
+
+.theme-colorful {
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  border-color: var(--vp-c-divider);
+}
+
+.theme-colorful:hover {
+  background: var(--vp-c-bg-soft);
+  border-color: var(--vp-c-divider);
+}
 
 .agent-icon {
   display: inline-flex;
@@ -87,6 +100,10 @@ async function handleClick() {
   flex-shrink: 0;
   font-size: 16px;
   line-height: 0;
+}
+
+.theme-colorful .agent-icon {
+  color: var(--agent-color);
 }
 
 .agent-icon :deep(svg) {

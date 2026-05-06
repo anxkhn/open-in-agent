@@ -47,6 +47,7 @@ export function buildAgentBadgeSvg(agentId: BadgeAgentId, options: AgentBadgeOpt
   const icon = options.showIcon === false
     ? undefined
     : getAgentIconSvg(agentId, options.iconVariant ?? 'mono');
+  const iconColor = options.iconVariant === 'color' ? agent.color : textColor;
 
   const showLabel = options.showLabel !== false || !icon;
   const visibleLabel = showLabel ? label : '';
@@ -58,7 +59,7 @@ export function buildAgentBadgeSvg(agentId: BadgeAgentId, options: AgentBadgeOpt
   const escapedVisibleLabel = escapeSvgText(visibleLabel);
   const iconX = visibleLabel ? 8 : Math.round((width - 16) / 2);
   const iconMarkup = icon
-    ? `<g transform="translate(${iconX} 6)" style="color:${textColor};font-size:16px">${icon}</g>`
+    ? `<g transform="translate(${iconX} 6)" style="color:${iconColor};font-size:16px">${icon}</g>`
     : '';
   const labelMarkup = visibleLabel
     ? `<text x="${textX}" y="19" text-anchor="middle" fill="${textColor}" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="0">${escapedVisibleLabel}</text>`

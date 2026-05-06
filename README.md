@@ -28,17 +28,17 @@ If you just want a badge in a README or a link in plain HTML, use the hosted ser
 **GitHub README badge:**
 
 ```markdown
-[![Open in Claude Code](https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli)](https://open-in-agent.anaskhaaan-28.workers.dev/open/claude-cli?prompt=YOUR+PROMPT+HERE)
+[![Open in Claude Code](https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli)](claude-cli://open?q=YOUR%20PROMPT%20HERE)
 ```
 
-[![Open in Claude Code](https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli)](https://open-in-agent.anaskhaaan-28.workers.dev/open/claude-cli?prompt=YOUR+PROMPT+HERE)
+[![Open in Claude Code](https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli)](claude-cli://open?q=YOUR%20PROMPT%20HERE)
 
-Clicking the badge opens a redirect page that auto-triggers the deep link. Users who don't have the agent installed see a download link.
+The badge image is hosted by the worker, but the link target should usually be the agent deep link directly. Use the worker `/open/{agent}` route only when you specifically want an intermediate browser page with an install link.
 
 **HTML:**
 
 ```html
-<a href="https://open-in-agent.anaskhaaan-28.workers.dev/open/claude-cli?prompt=Fix+the+failing+tests">
+<a href="claude-cli://open?q=Fix+the+failing+tests">
   <img src="https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli" alt="Open in Claude Code" />
 </a>
 ```
@@ -67,11 +67,11 @@ const svg = buildAgentBadgeSvg('claude-cli', {
 ```
 
 **Badge agents** — replace `claude-cli` with any prompt-link badge agent:
-`claude`, `claude-cli`, `claude-vscode`, `cursor`, `codex`, `windsurf`, `jetbrains`, `bolt`
+`claude-cli`, `claude-vscode`, `claude`, `cursor`, `codex`, `windsurf`, `jetbrains`, `bolt`
 
-**Open endpoint** — `GET /open/{agent}?prompt=...&cwd=...`
+**Optional open endpoint** — `GET /open/{agent}?prompt=...&cwd=...`
 
-Returns an HTML page that immediately fires the deep link. `cwd` is forwarded to agents that support a working directory parameter.
+Returns an HTML page that immediately fires the deep link and shows a download link. `cwd` is forwarded to agents that support a working directory parameter. This is useful for sites that want a fallback page; static badge snippets should prefer direct deep links.
 
 ---
 
@@ -153,7 +153,7 @@ const url = buildAgentUrl('cursor', { prompt: 'Review my recent git changes' });
 
 | Theme | Description |
 |-------|-------------|
-| `colorful` | Each agent uses its brand color. Dark dropdown menu. |
+| `colorful` | Minimal neutral button with each agent's color logo. |
 | `mono` | Black background, monospace font, no brand colors. |
 | `inherit` | Inherits font, size, and color from the parent. Only adds a border. |
 
@@ -163,9 +163,9 @@ const url = buildAgentUrl('cursor', { prompt: 'Review my recent git changes' });
 
 | Agent | ID | Prompt via URL | URL scheme |
 |-------|----|---------------|------------|
-| Claude (Desktop) | `claude` | Yes | `claude://claude.ai/new?q=` |
 | Claude Code (CLI) | `claude-cli` | Yes | `claude-cli://open?q=` |
 | Claude Code (VS Code) | `claude-vscode` | Yes | `vscode://anthropic.claude-code/open?prompt=` |
+| Claude (Desktop) | `claude` | Yes | `claude://claude.ai/new?q=` |
 | Cursor | `cursor` | Yes | `cursor://anysphere.cursor-deeplink/prompt?text=` |
 | Codex | `codex` | Yes† | `codex://new?prompt=` |
 | Windsurf | `windsurf` | Yes | `windsurf://cascade/newChat?prompt=` |
@@ -270,7 +270,7 @@ import {
 | `DEFAULT_AGENT_ID` | Default single-agent target: `claude-cli` |
 | `DEFAULT_AGENT_IDS` | Recommended set for opt-in multi-agent pickers |
 | `PROMPT_CAPABLE_AGENT_IDS` | Agents confirmed to pass the prompt via URL |
-| `BADGE_AGENT_IDS` | Agents supported by badge/open URLs |
+| `BADGE_AGENT_IDS` | Agents supported by static badge SVGs |
 
 ### `AgentDefinition` shape
 
@@ -278,7 +278,7 @@ import {
 interface AgentDefinition {
   id: AgentId;
   name: string;
-  scheme: string;           // e.g. "claude-cli", "vscode", "https", "agent"
+  scheme: string;           // URL target prefix, e.g. "claude-cli://open"
   installUrl: string;
   buildUrl: (options: OpenOptions) => string;
   supportsPromptUrl: boolean;

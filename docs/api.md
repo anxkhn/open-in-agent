@@ -155,7 +155,7 @@ Opens an existing Codex thread by UUID.
 
 ```ts
 type AgentId =
-  | 'claude' | 'claude-cli' | 'claude-vscode'
+  | 'claude-cli' | 'claude-vscode' | 'claude'
   | 'cursor' | 'codex' | 'windsurf' | 'jetbrains' | 'copilot' | 'bolt'
   | 'vscode' | 'vscode-insiders' | 'zed' | 'warp' | 'lmstudio' | 'kiro'
   | 'opencode' | 'agent';
@@ -165,7 +165,7 @@ type AgentId =
 
 ```ts
 type BadgeAgentId =
-  | 'claude' | 'claude-cli' | 'claude-vscode'
+  | 'claude-cli' | 'claude-vscode' | 'claude'
   | 'cursor' | 'codex' | 'windsurf' | 'jetbrains' | 'bolt';
 ```
 
@@ -194,7 +194,7 @@ The shape of each entry in the `AGENTS` record.
 interface AgentDefinition {
   id: AgentId;
   name: string;
-  scheme: string;
+  scheme: string; // URL target prefix, e.g. "claude-cli://open"
   installUrl: string;
   buildUrl: (options: OpenOptions) => string;
   supportsPromptUrl: boolean;
@@ -241,7 +241,7 @@ import { getAgent } from 'open-in-agent';
 
 const def = getAgent('claude-cli');
 console.log(def.name);   // "Claude Code (CLI)"
-console.log(def.color);  // "#9B5E43"
+console.log(def.color);  // "#D97757"
 ```
 
 ## `/core` package

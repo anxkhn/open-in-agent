@@ -33,14 +33,14 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   claude: {
     id: 'claude',
     name: 'Claude',
-    scheme: 'claude',
+    scheme: 'claude://claude.ai/new',
     installUrl: 'https://claude.ai/download',
     buildUrl: (options) => {
       const params = new URLSearchParams({ q: buildPromptText(options) });
       return `claude://claude.ai/new?${params.toString()}`;
     },
     supportsPromptUrl: true,
-    color: '#CC785C',
+    color: '#D97757',
     textColor: '#ffffff',
     icon: AGENT_ICONS.claude.color,
     icons: AGENT_ICONS.claude,
@@ -52,7 +52,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   'claude-cli': {
     id: 'claude-cli',
     name: 'Claude Code (CLI)',
-    scheme: 'claude-cli',
+    scheme: 'claude-cli://open',
     installUrl: 'https://code.claude.com/docs/en/setup',
     buildUrl: (options) => {
       const params = new URLSearchParams({ q: buildPromptText(options) });
@@ -60,7 +60,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
       return `claude-cli://open?${params.toString()}`;
     },
     supportsPromptUrl: true,
-    color: '#9B5E43',
+    color: '#D97757',
     textColor: '#ffffff',
     icon: AGENT_ICONS["claude-cli"].color,
     icons: AGENT_ICONS["claude-cli"],
@@ -72,7 +72,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   'claude-vscode': {
     id: 'claude-vscode',
     name: 'Claude Code (VS Code)',
-    scheme: 'vscode',
+    scheme: 'vscode://anthropic.claude-code/open',
     installUrl: 'https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code',
     buildUrl: (options) => {
       const params = new URLSearchParams({ prompt: buildPromptText(options) });
@@ -94,14 +94,14 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   cursor: {
     id: 'cursor',
     name: 'Cursor',
-    scheme: 'cursor',
+    scheme: 'cursor://anysphere.cursor-deeplink/prompt',
     installUrl: 'https://cursor.com/download',
     buildUrl: (options) => {
       const params = new URLSearchParams({ text: buildPromptText(options) });
       return `cursor://anysphere.cursor-deeplink/prompt?${params.toString()}`;
     },
     supportsPromptUrl: true,
-    color: '#1A1A1A',
+    color: '#000000',
     textColor: '#ffffff',
     icon: AGENT_ICONS.cursor.color,
     icons: AGENT_ICONS.cursor,
@@ -122,7 +122,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   codex: {
     id: 'codex',
     name: 'Codex',
-    scheme: 'codex',
+    scheme: 'codex://new',
     installUrl: 'https://developers.openai.com/codex/',
     buildUrl: (options) => {
       const params = new URLSearchParams({ prompt: buildPromptText(options) });
@@ -130,7 +130,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
       return `codex://new?${params.toString()}`;
     },
     supportsPromptUrl: true,
-    color: '#0D0D0D',
+    color: '#000000',
     textColor: '#ffffff',
     icon: AGENT_ICONS.codex.color,
     icons: AGENT_ICONS.codex,
@@ -142,7 +142,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   windsurf: {
     id: 'windsurf',
     name: 'Windsurf',
-    scheme: 'windsurf',
+    scheme: 'windsurf://cascade/newChat',
     installUrl: 'https://windsurf.com/download',
     buildUrl: (options) => {
       const params = new URLSearchParams({ prompt: buildPromptText(options) });
@@ -150,8 +150,8 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
       return `windsurf://cascade/newChat?${params.toString()}`;
     },
     supportsPromptUrl: true,
-    color: '#0BC6E3',
-    textColor: '#000000',
+    color: '#000000',
+    textColor: '#ffffff',
     icon: AGENT_ICONS.windsurf.color,
     icons: AGENT_ICONS.windsurf,
   },
@@ -163,7 +163,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   jetbrains: {
     id: 'jetbrains',
     name: 'JetBrains',
-    scheme: 'jetbrains',
+    scheme: 'jetbrains://idea/firebender/chat',
     installUrl: 'https://www.jetbrains.com/toolbox-app/',
     buildUrl: (options) => {
       const params = new URLSearchParams({
@@ -175,7 +175,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
       return `jetbrains://idea/firebender/chat?${params.toString()}`;
     },
     supportsPromptUrl: true,
-    color: '#FF318C',
+    color: '#000000',
     textColor: '#ffffff',
     icon: AGENT_ICONS.jetbrains.color,
     icons: AGENT_ICONS.jetbrains,
@@ -188,7 +188,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   copilot: {
     id: 'copilot',
     name: 'Copilot (Promptu)',
-    scheme: 'vscode',
+    scheme: 'vscode://ms-promptu.promptu',
     installUrl: 'https://marketplace.visualstudio.com/items?itemName=ms-promptu.promptu',
     buildUrl: (_options) => `vscode://ms-promptu.promptu`,
     supportsPromptUrl: false,
@@ -204,7 +204,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   bolt: {
     id: 'bolt',
     name: 'Bolt.new',
-    scheme: 'https',
+    scheme: 'https://bolt.new',
     installUrl: 'https://bolt.new',
     buildUrl: (options) => {
       const params = new URLSearchParams({ prompt: buildPromptText(options) });
@@ -212,7 +212,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
     },
     supportsPromptUrl: true,
     isWebUrl: true,
-    color: '#7C3AED',
+    color: '#000000',
     textColor: '#ffffff',
     icon: AGENT_ICONS.bolt.color,
     icons: AGENT_ICONS.bolt,
@@ -225,7 +225,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   vscode: {
     id: 'vscode',
     name: 'VS Code',
-    scheme: 'vscode',
+    scheme: 'vscode://file',
     installUrl: 'https://code.visualstudio.com/download',
     buildUrl: (options) =>
       options.cwd ? `vscode://file/${options.cwd}/` : `vscode://file/`,
@@ -241,7 +241,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   'vscode-insiders': {
     id: 'vscode-insiders',
     name: 'VS Code Insiders',
-    scheme: 'vscode-insiders',
+    scheme: 'vscode-insiders://file',
     installUrl: 'https://code.visualstudio.com/insiders/',
     buildUrl: (options) =>
       options.cwd ? `vscode-insiders://file/${options.cwd}/` : `vscode-insiders://file/`,
@@ -257,11 +257,11 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   zed: {
     id: 'zed',
     name: 'Zed',
-    scheme: 'zed',
+    scheme: 'zed://settings',
     installUrl: 'https://zed.dev/download',
     buildUrl: (_options) => `zed://settings`,
     supportsPromptUrl: false,
-    color: '#084CCF',
+    color: '#1348DC',
     textColor: '#ffffff',
     icon: AGENT_ICONS.zed.color,
     icons: AGENT_ICONS.zed,
@@ -273,7 +273,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   warp: {
     id: 'warp',
     name: 'Warp',
-    scheme: 'warp',
+    scheme: 'warp://action/new_window',
     installUrl: 'https://www.warp.dev',
     buildUrl: (options) => {
       const params = new URLSearchParams();
@@ -294,7 +294,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   lmstudio: {
     id: 'lmstudio',
     name: 'LM Studio',
-    scheme: 'lmstudio',
+    scheme: 'lmstudio://',
     installUrl: 'https://lmstudio.ai/download',
     buildUrl: (_options) => `lmstudio://`,
     supportsPromptUrl: false,
@@ -310,7 +310,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   kiro: {
     id: 'kiro',
     name: 'Kiro',
-    scheme: 'kiro',
+    scheme: 'kiro://file',
     installUrl: 'https://kiro.dev',
     buildUrl: (_options) => `kiro://file/`,
     supportsPromptUrl: false,
@@ -326,7 +326,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   opencode: {
     id: 'opencode',
     name: 'OpenCode',
-    scheme: 'opencode',
+    scheme: 'opencode://new',
     installUrl: 'https://opencode.ai',
     buildUrl: (options) =>
       `opencode://new?prompt=${enc(options)}`,
@@ -346,7 +346,7 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   agent: {
     id: 'agent',
     name: 'Agent (IETF Draft)',
-    scheme: 'agent',
+    scheme: 'agent://localhost/task',
     installUrl: 'https://datatracker.ietf.org/doc/draft-narvaneni-agent-uri/',
     buildUrl: (options) => {
       const params = new URLSearchParams({ prompt: buildPromptText(options) });
@@ -365,9 +365,9 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
 
 /** All agent IDs, ordered by prompt-support capability then alphabetically. */
 export const ALL_AGENT_IDS: AgentId[] = [
-  'claude',
   'claude-cli',
   'claude-vscode',
+  'claude',
   'cursor',
   'codex',
   'windsurf',
@@ -386,9 +386,9 @@ export const ALL_AGENT_IDS: AgentId[] = [
 
 /** Agents confirmed to pass the prompt reliably via URL. */
 export const PROMPT_CAPABLE_AGENT_IDS: AgentId[] = [
-  'claude',
   'claude-cli',
   'claude-vscode',
+  'claude',
   'cursor',
   'codex',
   'windsurf',
@@ -398,9 +398,9 @@ export const PROMPT_CAPABLE_AGENT_IDS: AgentId[] = [
 
 /** Agents that can be used by static badges: prompt/link only, no clipboard fallback. */
 export const BADGE_AGENT_IDS: BadgeAgentId[] = [
-  'claude',
   'claude-cli',
   'claude-vscode',
+  'claude',
   'cursor',
   'codex',
   'windsurf',

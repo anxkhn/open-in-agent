@@ -1,8 +1,8 @@
 export type AgentId =
   // Claude family
-  | 'claude'           // Claude Desktop app — claude://claude.ai/new?q=
   | 'claude-cli'       // Claude Code CLI — claude-cli://open?q=
   | 'claude-vscode'    // Claude Code VS Code extension — vscode://anthropic.claude-code/open?prompt=
+  | 'claude'           // Claude Desktop app — claude://claude.ai/new?q=
   // Other AI IDEs / apps
   | 'cursor'           // Cursor IDE — cursor://anysphere.cursor-deeplink/prompt?text=
   | 'codex'            // OpenAI Codex desktop app — codex://new?prompt=
@@ -22,9 +22,9 @@ export type AgentId =
   | 'agent';           // IETF draft-narvaneni-agent-uri-03 — agent:// (expires Oct 2026)
 
 export type BadgeAgentId =
-  | 'claude'
   | 'claude-cli'
   | 'claude-vscode'
+  | 'claude'
   | 'cursor'
   | 'codex'
   | 'windsurf'
@@ -54,7 +54,7 @@ export interface OpenOptions {
 export interface AgentDefinition {
   id: AgentId;
   name: string;
-  /** Registered OS URL scheme, e.g. "claude-cli". "https" for web-based agents. */
+  /** URL target prefix, e.g. "claude-cli://open" or "vscode://anthropic.claude-code/open". */
   scheme: string;
   /** Official install or setup URL for redirect pages and docs. */
   installUrl: string;

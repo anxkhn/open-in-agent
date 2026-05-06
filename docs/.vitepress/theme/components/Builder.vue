@@ -8,7 +8,6 @@ const WORKER = 'https://open-in-agent.anaskhaaan-28.workers.dev';
 type Tab = 'embed' | 'react';
 const tab = ref<Tab>('embed');
 
-// ── shared ─────────────────────────────────────────────────────
 const prompt  = ref('Fix the failing tests in src/auth.ts');
 const cwd     = ref('');
 const copied  = ref<string | null>(null);
@@ -19,7 +18,6 @@ async function copyText(text: string, key: string) {
   setTimeout(() => { copied.value = null; }, 1800);
 }
 
-// ── Embed tab ──────────────────────────────────────────────────
 const embedAgent    = ref(BADGE_AGENT_IDS[0]);
 const embedAgentDef = computed(() => AGENTS[embedAgent.value]);
 const badgeLabel = ref('');
@@ -41,11 +39,10 @@ const badgeUrl = computed(() => {
   return `${WORKER}/badge/${embedAgent.value}${qs ? `?${qs}` : ''}`;
 });
 
-const openUrl = computed(() => {
-  const p = new URLSearchParams({ prompt: prompt.value });
-  if (cwd.value) p.set('cwd', cwd.value);
-  return `${WORKER}/open/${embedAgent.value}?${p}`;
-});
+const openUrl = computed(() => embedAgentDef.value.buildUrl({
+  prompt: prompt.value,
+  cwd: cwd.value || undefined,
+}));
 
 const markdownSnippet = computed(() =>
   `[![${badgeDisplayLabel.value}](${badgeUrl.value})](${openUrl.value})`
@@ -55,7 +52,6 @@ const htmlSnippet = computed(() =>
   `<a href="${openUrl.value}">\n  <img src="${badgeUrl.value}" alt="${badgeDisplayLabel.value}" />\n</a>`
 );
 
-// ── React tab ──────────────────────────────────────────────────
 type ReactMode = 'single' | 'multi';
 const reactMode    = ref<ReactMode>('single');
 const reactAgent   = ref<AgentId>(DEFAULT_AGENT_ID);
@@ -132,8 +128,11 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
           <button v-for="id in BADGE_AGENT_IDS" :key="id"
             class="pill"
             :class="{ active: embedAgent === id }"
-            :style="embedAgent === id ? { background: AGENTS[id].color, borderColor: AGENTS[id].color, color: AGENTS[id].textColor } : {}"
-            @click="embedAgent = id">{{ AGENTS[id].name }}</button>
+            :style="{ '--agent-color': AGENTS[id].color }"
+            @click="embedAgent = id">
+            <span class="pill-icon" v-html="AGENTS[id].icons.color" />
+            {{ AGENTS[id].name }}
+          </button>
         </div>
       </div>
 
@@ -144,7 +143,7 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
         </div>
         <div class="field">
           <label>Background color</label>
-          <input v-model="badgeColor" placeholder="#9B5E43" />
+          <input v-model="badgeColor" placeholder="#D97757" />
         </div>
         <label class="checkbox-row">
           <input type="checkbox" v-model="badgeShowIcon" />
@@ -168,7 +167,7 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
         <div class="preview-row">
           <img :src="badgeUrl" :alt="badgeDisplayLabel" class="badge-img" />
           <a :href="openUrl" target="_blank" rel="noopener" class="test-btn"
-            :style="{ background: embedAgentDef.color, color: embedAgentDef.textColor }">
+            :style="{ '--agent-color': embedAgentDef.color }">
             Test open
           </a>
         </div>
@@ -176,7 +175,7 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
           { key: 'md',    label: 'Markdown', text: markdownSnippet },
           { key: 'html',  label: 'HTML',     text: htmlSnippet },
           { key: 'badge', label: 'Badge URL',text: badgeUrl },
-          { key: 'open',  label: 'Open URL', text: openUrl },
+          { key: 'open',  label: 'Direct deep link', text: openUrl },
         ]" :key="s.key" class="snippet">
           <div class="snippet-header">
             <span class="snippet-label">{{ s.label }}</span>
@@ -210,15 +209,21 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
               <button v-for="id in ALL_AGENT_IDS" :key="id"
                 class="pill"
                 :class="{ active: reactAgent === id }"
-                :style="reactAgent === id ? { background: AGENTS[id].color, borderColor: AGENTS[id].color, color: AGENTS[id].textColor } : {}"
-                @click="reactAgent = id">{{ AGENTS[id].name }}</button>
+                :style="{ '--agent-color': AGENTS[id].color }"
+                @click="reactAgent = id">
+                <span class="pill-icon" v-html="AGENTS[id].icons.color" />
+                {{ AGENTS[id].name }}
+              </button>
             </div>
             <div v-else class="pill-grid">
               <button v-for="id in ALL_AGENT_IDS" :key="id"
                 class="pill"
                 :class="{ active: reactAgents.includes(id) }"
-                :style="reactAgents.includes(id) ? { background: AGENTS[id].color, borderColor: AGENTS[id].color, color: AGENTS[id].textColor } : {}"
-                @click="toggleReactAgent(id)">{{ AGENTS[id].name }}</button>
+                :style="{ '--agent-color': AGENTS[id].color }"
+                @click="toggleReactAgent(id)">
+                <span class="pill-icon" v-html="AGENTS[id].icons.color" />
+                {{ AGENTS[id].name }}
+              </button>
             </div>
           </div>
 
@@ -323,7 +328,6 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
   margin: 1.5rem 0;
 }
 
-/* Tabs */
 .tabs {
   display: flex;
   gap: 2px;
@@ -351,7 +355,6 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
   font-weight: 600;
 }
 
-/* Fields */
 .shared-inputs, .react-left {
   display: flex;
   flex-direction: column;
@@ -393,7 +396,6 @@ textarea:focus, input:focus {
   border-color: var(--vp-c-brand-1);
 }
 
-/* Pills */
 .pill-grid {
   display: flex;
   flex-wrap: wrap;
@@ -401,18 +403,50 @@ textarea:focus, input:focus {
 }
 
 .pill {
-  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 11px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 20px;
+  border-radius: 6px;
   background: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-2);
+  color: var(--vp-c-text-1);
   font-size: 0.78rem;
+  font-weight: 500;
   font-family: 'Instrument Sans', sans-serif;
   cursor: pointer;
-  transition: all 0.12s;
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s, transform 0.12s;
 }
 
-.pill:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
+.pill:hover {
+  background: var(--vp-c-bg);
+  border-color: var(--agent-color);
+}
+
+.pill.active {
+  background: var(--vp-c-bg);
+  border-color: var(--agent-color);
+  box-shadow: inset 0 0 0 1px var(--agent-color);
+}
+
+.pill-icon {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+  align-items: center;
+  justify-content: center;
+  color: var(--agent-color);
+  flex-shrink: 0;
+  font-size: 15px;
+  line-height: 0;
+}
+
+.pill-icon :deep(svg) {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
 
 .badge-options {
   display: grid;
@@ -421,7 +455,6 @@ textarea:focus, input:focus {
   align-items: end;
 }
 
-/* Segmented control */
 .seg {
   display: flex;
   border: 1px solid var(--vp-c-divider);
@@ -439,7 +472,7 @@ textarea:focus, input:focus {
   font-size: 0.82rem;
   font-family: 'Instrument Sans', sans-serif;
   cursor: pointer;
-  transition: all 0.12s;
+  transition: background-color 0.12s, color 0.12s;
 }
 
 .seg-opt:last-child { border-right: none; }
@@ -449,7 +482,6 @@ textarea:focus, input:focus {
   color: var(--vp-c-bg);
 }
 
-/* Options rows */
 .options-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -468,7 +500,6 @@ textarea:focus, input:focus {
   min-height: 38px;
 }
 
-/* Output panel (embed tab) */
 .output-panel {
   display: flex;
   flex-direction: column;
@@ -497,13 +528,18 @@ textarea:focus, input:focus {
   border-radius: 6px;
   font-size: 0.82rem;
   font-weight: 600;
+  border: 1px solid var(--agent-color);
+  color: var(--vp-c-text-1) !important;
+  background: var(--vp-c-bg);
   text-decoration: none !important;
-  transition: opacity 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
 }
 
-.test-btn:hover { opacity: 0.85; }
+.test-btn:hover {
+  background: var(--vp-c-bg-soft);
+  transform: translateY(-1px);
+}
 
-/* React layout */
 .react-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -555,7 +591,6 @@ textarea:focus, input:focus {
   color: var(--vp-c-text-2);
 }
 
-/* Snippets */
 .snippet {
   display: flex;
   flex-direction: column;
@@ -585,7 +620,7 @@ textarea:focus, input:focus {
   color: var(--vp-c-text-2);
   font-size: 0.72rem;
   cursor: pointer;
-  transition: all 0.12s;
+  transition: border-color 0.12s, color 0.12s;
 }
 
 .copy-btn:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }

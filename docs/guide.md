@@ -132,7 +132,7 @@ Three built-in themes:
 
 | Theme | Description |
 |-------|-------------|
-| `colorful` | Each agent's brand color as the button background. Dark dropdown. |
+| `colorful` | Minimal neutral button with each agent's color logo. |
 | `mono` | Black background, white text, monospace font, no brand colors. |
 | `inherit` | Transparent background with a border. Inherits font, size, and color from its parent element. |
 

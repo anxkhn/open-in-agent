@@ -1,25 +1,12 @@
 <script setup lang="ts">
+import { AGENTS as AGENT_DEFS, ALL_AGENT_IDS } from '../agents';
+
 const WORKER = 'https://open-in-agent.anaskhaaan-28.workers.dev';
 
-const AGENTS = [
-  { name: 'Claude',            color: '#CC785C' },
-  { name: 'Claude Code',       color: '#9B5E43' },
-  { name: 'Claude Code VSCode',color: '#007ACC' },
-  { name: 'Cursor',            color: '#1A1A1A' },
-  { name: 'Codex',             color: '#0D0D0D' },
-  { name: 'Windsurf',          color: '#0BC6E3' },
-  { name: 'JetBrains',         color: '#FF318C' },
-  { name: 'Bolt.new',          color: '#7C3AED' },
-  { name: 'Copilot',           color: '#24292F' },
-  { name: 'VS Code',           color: '#007ACC' },
-  { name: 'VS Code Insiders',  color: '#24A17B' },
-  { name: 'Zed',               color: '#084CCF' },
-  { name: 'Warp',              color: '#01A4FF' },
-  { name: 'LM Studio',         color: '#6C3FC5' },
-  { name: 'Kiro',              color: '#FF9900' },
-  { name: 'OpenCode',          color: '#6B4FBB' },
-  { name: 'Agent (Draft)',     color: '#475569' },
-];
+const AGENTS = ALL_AGENT_IDS.map((id) => ({
+  name: AGENT_DEFS[id].name,
+  color: AGENT_DEFS[id].color,
+}));
 
 const FEATURES = [
   {
@@ -48,7 +35,7 @@ const FEATURES = [
   },
   {
     title: 'Three themes',
-    body: 'colorful uses each agent\'s brand color. mono is black-and-white with monospace font. inherit picks up your page\'s font, size, and color automatically.',
+    body: 'colorful uses brand logos on a minimal button. mono is black-and-white with monospace font. inherit picks up your page\'s font, size, and color automatically.',
     link: '/guide#themes',
     linkText: 'See themes',
   },
@@ -110,8 +97,8 @@ const url = buildAgentUrl('claude-cli', {
       <div class="agent-strip-wrap">
         <div class="agent-strip">
           <span
-            v-for="a in [...AGENTS, ...AGENTS]"
-            :key="a.name + Math.random()"
+            v-for="(a, index) in [...AGENTS, ...AGENTS]"
+            :key="`${a.name}-${index}`"
             class="agent-pill"
             :style="{ background: a.color + '22', color: a.color, borderColor: a.color + '44' }"
           >{{ a.name }}</span>
@@ -188,7 +175,7 @@ const url = buildAgentUrl('claude-cli', {
         <h2>Embed anywhere — no install.</h2>
         <p class="embed-sub">
           Use the hosted badge service to put agent buttons in GitHub READMEs,
-          HTML pages, or any markdown file. Just a URL.
+          HTML pages, or any markdown file. The image is hosted; the click target can be the agent deep link directly.
         </p>
         <div class="embed-preview">
           <img
@@ -212,7 +199,7 @@ const url = buildAgentUrl('claude-cli', {
             class="embed-badge"
           />
         </div>
-        <pre class="embed-code"><code>[![Open in Claude Code]({{ WORKER }}/badge/claude-cli)]({{ WORKER }}/open/claude-cli?prompt=YOUR+PROMPT)</code></pre>
+        <pre class="embed-code"><code>[![Open in Claude Code]({{ WORKER }}/badge/claude-cli)](claude-cli://open?q=YOUR%20PROMPT)</code></pre>
         <a href="/help" class="btn-primary btn-sm">Open builder</a>
       </div>
     </section>

@@ -37,6 +37,7 @@ function buildBadgeSvg(
   textColor: string,
   icon?: string,
   showLabel = true,
+  iconColor = textColor,
 ): string {
   const visibleLabel = showLabel || !icon ? label : '';
   const tw = visibleLabel ? textWidth(visibleLabel) : 0;
@@ -48,7 +49,7 @@ function buildBadgeSvg(
   const visibleEsc = visibleLabel.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const iconX = visibleLabel ? 8 : Math.round((width - 16) / 2);
   const iconMarkup = icon
-    ? `<g transform="translate(${iconX} 6)" style="color:${textColor};font-size:16px">${icon}</g>`
+    ? `<g transform="translate(${iconX} 6)" style="color:${iconColor};font-size:16px">${icon}</g>`
     : '';
   const labelMarkup = visibleLabel
     ? `<text x="${textX}" y="19" text-anchor="middle" fill="${textColor}" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="0">${visibleEsc}</text>`
@@ -77,8 +78,7 @@ function buildRedirectPage(agent: BadgeAgent, deepLink: string, prompt: string):
   const promptSnippet = prompt.length > 80 ? prompt.slice(0, 80) + '…' : prompt;
   const deepLinkEsc = esc(deepLink);
 
-  // Windsurf textColor is dark so use it; everyone else is white
-  const textOnBtn = agent.textColor === '#000' ? '#000' : '#fff';
+  const textOnBtn = ['#000', '#000000'].includes(agent.textColor.toLowerCase()) ? '#000' : '#fff';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -147,8 +147,10 @@ export default {
       const iconParam = url.searchParams.get('icon');
       const showIcon = parseBoolean(url.searchParams.get('showIcon') ?? iconParam, true);
       const showLabel = parseBoolean(url.searchParams.get('showLabel'), true);
-      const icon = showIcon ? getAgentIconSvg(agentId, parseIconVariant(iconParam)) : undefined;
-      const svg = buildBadgeSvg(label, color, textColor, icon, showLabel);
+      const iconVariant = parseIconVariant(iconParam);
+      const icon = showIcon ? getAgentIconSvg(agentId, iconVariant) : undefined;
+      const iconColor = iconVariant === 'color' ? agent.color : textColor;
+      const svg = buildBadgeSvg(label, color, textColor, icon, showLabel, iconColor);
       return new Response(svg, {
         headers: {
           ...cors,

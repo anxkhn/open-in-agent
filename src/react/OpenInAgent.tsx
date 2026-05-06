@@ -47,17 +47,27 @@ function ChevronIcon() {
   );
 }
 
-function AgentIcon({ svgString, size = 18 }: { svgString: string; size?: number }) {
+function AgentIcon({
+  svgString,
+  size = 18,
+  color,
+}: {
+  svgString: string;
+  size?: number;
+  color?: string;
+}) {
   return (
     <span
       style={{
         display: 'flex',
         alignItems: 'center',
+        justifyContent: 'center',
         width: size,
         height: size,
         flexShrink: 0,
         fontSize: size,
         lineHeight: 0,
+        color,
       }}
       dangerouslySetInnerHTML={{ __html: svgString }}
     />
@@ -117,6 +127,7 @@ function SingleAgentButton({
   const [hovered, setHovered] = useState(false);
   const def = AGENTS[agentId];
   const styles = getButtonStyles(theme, def.color, def.textColor);
+  const iconColor = theme === 'colorful' ? def.color : undefined;
 
   return (
     <button
@@ -125,9 +136,15 @@ function SingleAgentButton({
       style={{
         ...styles.button,
         ...(splitRight
-          ? { borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRight: '1px solid rgba(255,255,255,0.18)' }
+          ? { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
           : {}),
-        ...(hovered ? { opacity: 0.88, transform: 'translateY(-1px)' } : {}),
+        ...(hovered
+          ? {
+              backgroundColor: theme === 'colorful' ? '#f4f4f5' : undefined,
+              opacity: theme === 'colorful' ? undefined : 0.88,
+              transform: 'translateY(-1px)',
+            }
+          : {}),
         ...style,
       }}
       onClick={() => triggerAgent(agentId, options, onOpen)}
@@ -135,7 +152,7 @@ function SingleAgentButton({
       onMouseLeave={() => setHovered(false)}
       aria-label={label ?? `Open in ${def.name}`}
     >
-      {showIcon && <AgentIcon svgString={getAgentIconSvg(agentId, theme)} />}
+      {showIcon && <AgentIcon svgString={getAgentIconSvg(agentId, theme)} color={iconColor} />}
       <span style={styles.label}>{label ?? `Open in ${def.name}`}</span>
     </button>
   );
@@ -171,7 +188,11 @@ function AgentDropdown({
             onMouseEnter={() => setHoveredId(id)}
             onMouseLeave={() => setHoveredId(null)}
           >
-            <AgentIcon svgString={getAgentIconSvg(id, theme)} size={16} />
+            <AgentIcon
+              svgString={getAgentIconSvg(id, theme)}
+              size={16}
+              color={theme === 'colorful' ? def.color : undefined}
+            />
             <span style={{ flex: 1, textAlign: 'left' }}>{def.name}</span>
             {def.isWebUrl && (
               <span style={{ fontSize: '10px', opacity: 0.45 }}>web</span>
@@ -257,7 +278,6 @@ export function OpenInAgent({
 
   return (
     <div ref={containerRef} style={styles.container}>
-      {/* Left: triggers the primary (first) agent */}
       <SingleAgentButton
         agentId={primaryId}
         options={options}
@@ -267,14 +287,16 @@ export function OpenInAgent({
         onOpen={onOpen}
         splitRight
       />
-      {/* Right: chevron that opens the agent picker */}
       <button
         type="button"
         style={{
           ...styles.button,
           borderTopLeftRadius: 0,
           borderBottomLeftRadius: 0,
-          padding: '8px 8px',
+          marginLeft: '-1px',
+          minWidth: 36,
+          padding: '8px',
+          justifyContent: 'center',
         }}
         onClick={() => setOpen((v) => !v)}
         aria-label="Choose agent"

@@ -12,7 +12,6 @@ function onOpen(agent: AgentId, url: string, copied: boolean) {
   lastOpened.value = `${AGENTS[agent].name}${copied ? ' — prompt copied to clipboard' : ''}`;
 }
 
-// split button state
 const splitOpen = ref(false);
 const splitAgents: AgentId[] = ['claude-cli', 'claude-vscode', 'cursor', 'codex', 'windsurf', 'jetbrains', 'bolt'];
 
@@ -73,7 +72,7 @@ function openSplit(agent: AgentId) {
             <button v-for="id in splitAgents" :key="id"
               class="split-item"
               @click="openSplit(id)">
-              <span class="split-dot" :style="{ background: AGENTS[id].color }" />
+              <span class="split-logo" :style="{ color: AGENTS[id].color }" v-html="AGENTS[id].icons.color" />
               {{ AGENTS[id].name }}
             </button>
           </div>
@@ -93,7 +92,7 @@ function openSplit(agent: AgentId) {
           @open="onOpen"
         />
       </div>
-      <p class="note">The built-in recommended picker starts with Claude Code, then offers VS Code, Claude, Cursor, Codex, Windsurf, and Bolt.new.</p>
+      <p class="note">The built-in recommended picker starts with Claude Code, then offers Claude Code for VS Code, Claude, Cursor, Codex, Windsurf, and Bolt.new.</p>
     </section>
 
     <!-- 4. Themes side-by-side -->
@@ -133,7 +132,7 @@ function openSplit(agent: AgentId) {
       <div class="all-agents-grid">
         <div v-for="id in ALL_AGENT_IDS" :key="id" class="agent-tile">
           <AgentButton :agent="id" prompt="Hello from open-in-agent" :theme="theme" @open="onOpen" />
-          <div class="agent-tile-scheme">{{ AGENTS[id].scheme }}://</div>
+          <div class="agent-tile-scheme">{{ AGENTS[id].scheme }}</div>
           <div class="agent-tile-cap" :class="{
             prompt: AGENTS[id].supportsPrompt && !AGENTS[id].isDraft,
             clipboard: !AGENTS[id].supportsPrompt,
@@ -208,7 +207,7 @@ function openSplit(agent: AgentId) {
   font-size: 0.8rem;
   font-family: 'JetBrains Mono', monospace;
   cursor: pointer;
-  transition: all 0.12s;
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
 }
 
 .theme-opt.active {
@@ -351,11 +350,21 @@ function openSplit(agent: AgentId) {
 
 .split-item:hover { background: var(--vp-c-bg-soft); }
 
-.split-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.split-logo {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  font-size: 16px;
+  line-height: 0;
+}
+
+.split-logo :deep(svg) {
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 
 /* All agents grid */
