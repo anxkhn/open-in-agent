@@ -1,6 +1,6 @@
 # open-in-agent worker
 
-Cloudflare Worker that serves SVG badges and optional deep-link redirect pages for the hosted `open-in-agent.dev` service. It only exposes agents that can receive a prompt through the URL; clipboard-fallback agents are package-component only.
+Cloudflare Worker that serves SVG badges and optional deep-link redirect pages for open-in-agent. It only exposes agents that can receive a prompt through the URL; clipboard-fallback agents are package-component only.
 
 ## Routes
 
@@ -27,7 +27,7 @@ pnpm run deploy
 
 Requires a Cloudflare account. The free Workers plan includes 100,000 requests/day.
 
-Set `DOCS_URL` in `wrangler.toml` (or via the Cloudflare dashboard) to point to your docs site.
+Set `DOCS_URL` in `wrangler.toml` or the Cloudflare dashboard. Until the docs site is published, point it at the GitHub repository.
 
 ## Local dev
 

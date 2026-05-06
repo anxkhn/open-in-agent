@@ -70,7 +70,7 @@ export default {
     const parts = url.pathname.replace(/^\//, '').split('/');
     const segment = parts[0];
     const rawAgent = parts[1]?.replace(/\.svg$/, '');
-    const docsUrl = env.DOCS_URL ?? 'https://github.com/anaskhan/open-in-agent';
+    const docsUrl = env.DOCS_URL ?? 'https://github.com/anxkhn/open-in-agent';
 
     const cors = {
       'Access-Control-Allow-Origin': '*',

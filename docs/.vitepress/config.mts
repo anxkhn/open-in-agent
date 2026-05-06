@@ -2,13 +2,13 @@ import { defineConfig } from 'vitepress';
 
 export default defineConfig({
   title: 'open-in-agent',
-  description: 'React buttons that open tasks in AI coding agents via deep links',
+  description: 'React components, deep-link utilities, and hosted badges for opening tasks in AI coding agents',
   cleanUrls: true,
 
   head: [
     ['meta', { name: 'og:type', content: 'website' }],
     ['meta', { name: 'og:title', content: 'open-in-agent' }],
-    ['meta', { name: 'og:description', content: 'React buttons that open tasks in AI coding agents via deep links' }],
+    ['meta', { name: 'og:description', content: 'React components, deep-link utilities, and hosted badges for opening tasks in AI coding agents' }],
     ['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
@@ -24,6 +24,7 @@ export default defineConfig({
       { text: 'Agents', link: '/agents' },
       { text: 'Compare', link: '/comparison' },
       { text: 'API', link: '/api' },
+      { text: 'Builder', link: '/builder' },
       { text: 'Demo', link: '/demo' },
       { text: 'Help', link: '/help' },
       {
@@ -57,6 +58,7 @@ export default defineConfig({
           { text: 'All agents', link: '/agents' },
           { text: 'Comparison', link: '/comparison' },
           { text: 'API reference', link: '/api' },
+          { text: 'Builder', link: '/builder' },
           { text: 'Demo', link: '/demo' },
           { text: 'Help / builder', link: '/help' },
         ],
@@ -64,7 +66,7 @@ export default defineConfig({
     ],
 
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/anaskhan/open-in-agent' },
+      { icon: 'github', link: 'https://github.com/anxkhn/open-in-agent' },
     ],
 
     footer: {
@@ -72,7 +74,7 @@ export default defineConfig({
     },
 
     editLink: {
-      pattern: 'https://github.com/anaskhan/open-in-agent/edit/main/docs/:path',
+      pattern: 'https://github.com/anxkhn/open-in-agent/edit/main/docs/:path',
       text: 'Edit this page on GitHub',
     },
 

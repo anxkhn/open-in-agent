@@ -12,14 +12,15 @@ Use the React/Next component when you want the full product surface: all agents,
 />
 ```
 
-## Demo
+## Local Docs
 
 ```bash
-cd demo && pnpm install && pnpm dev
-# → http://localhost:5174
+pnpm install
+pnpm docs:dev
+# → http://localhost:5173
 ```
 
-Covers both integration modes: the full React/Next component with all 17 agents and clipboard fallback, plus the smaller static badge flow for prompt-link agents.
+The docs include live demos for both integration modes: the full React/Next component with all 17 agents and clipboard fallback, plus the smaller static badge flow for prompt-link agents.
 
 ## Component vs badge
 

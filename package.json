@@ -1,21 +1,33 @@
 {
   "name": "open-in-agent",
   "version": "0.1.0",
-  "description": "A React button that opens any task directly in an AI coding agent (Claude Code, Cursor, Codex, and more) via deep links",
+  "description": "React components, deep-link utilities, and hosted badges for opening tasks in AI coding agents",
   "author": "Anas Khan",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/anaskhan/open-in-agent"
+    "url": "git+https://github.com/anxkhn/open-in-agent.git"
+  },
+  "homepage": "https://github.com/anxkhn/open-in-agent#readme",
+  "bugs": {
+    "url": "https://github.com/anxkhn/open-in-agent/issues"
   },
   "keywords": [
     "claude-code",
+    "claude",
     "cursor",
     "codex",
+    "windsurf",
+    "github-copilot",
     "ai",
+    "ai-coding",
     "agent",
+    "coding-agent",
     "deep-link",
+    "deeplink",
     "react",
+    "nextjs",
+    "badge",
     "button",
     "open-in-agent"
   ],
