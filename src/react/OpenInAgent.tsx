@@ -1,0 +1,282 @@
+import {
+  CSSProperties,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { AGENTS, DEFAULT_AGENT_IDS, buildPromptContent } from '../agents';
+import { getButtonStyles } from '../themes';
+import type { AgentId, OpenOptions, Theme } from '../types';
+
+interface OpenInAgentProps extends OpenOptions {
+  /**
+   * Single agent to use. Shows a plain button that opens the specified agent.
+   * If omitted, the `agents` prop applies.
+   */
+  agent?: AgentId;
+  /**
+   * List of agents to offer. Renders a split button with a dropdown picker.
+   * Defaults to `DEFAULT_AGENT_IDS` when neither `agent` nor `agents` is set.
+   * A single-item list behaves like the `agent` prop.
+   */
+  agents?: AgentId[];
+  theme?: Theme;
+  /** Button label. Defaults to "Open in <Agent Name>". */
+  label?: string;
+  /** Show/hide the agent icon inside the button. Default: true. */
+  showIcon?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  /** Called after the deep link / web URL is triggered. */
+  onOpen?: (agent: AgentId, url: string, copied: boolean) => void;
+}
+
+function ChevronIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      style={{ width: 12, height: 12 }}
+    >
+      <path d="M4 6l4 4 4-4H4z" />
+    </svg>
+  );
+}
+
+function AgentIcon({ svgString, size = 18 }: { svgString: string; size?: number }) {
+  return (
+    <span
+      style={{ display: 'flex', alignItems: 'center', width: size, height: size, flexShrink: 0 }}
+      dangerouslySetInnerHTML={{ __html: svgString }}
+    />
+  );
+}
+
+async function triggerAgent(
+  agentId: AgentId,
+  options: OpenOptions,
+  onOpen?: (id: AgentId, url: string, copied: boolean) => void,
+) {
+  const def = AGENTS[agentId];
+  const url = def.buildUrl(options);
+  let copied = false;
+
+  if (!def.supportsPromptUrl && typeof navigator !== 'undefined' && navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(buildPromptContent(options));
+      copied = true;
+    } catch {
+      // clipboard access denied
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    if (def.isWebUrl) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = url;
+    }
+  }
+
+  onOpen?.(agentId, url, copied);
+}
+
+function SingleAgentButton({
+  agentId,
+  options,
+  theme = 'colorful',
+  label,
+  showIcon = true,
+  className,
+  style,
+  onOpen,
+  splitRight,
+}: {
+  agentId: AgentId;
+  options: OpenOptions;
+  theme?: Theme;
+  label?: string;
+  showIcon?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  onOpen?: (agent: AgentId, url: string, copied: boolean) => void;
+  splitRight?: boolean;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const def = AGENTS[agentId];
+  const styles = getButtonStyles(theme, def.color, def.textColor);
+
+  return (
+    <button
+      type="button"
+      className={className}
+      style={{
+        ...styles.button,
+        ...(splitRight
+          ? { borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRight: '1px solid rgba(255,255,255,0.18)' }
+          : {}),
+        ...(hovered ? { opacity: 0.88, transform: 'translateY(-1px)' } : {}),
+        ...style,
+      }}
+      onClick={() => triggerAgent(agentId, options, onOpen)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      aria-label={label ?? `Open in ${def.name}`}
+    >
+      {showIcon && <AgentIcon svgString={def.icon} />}
+      <span style={styles.label}>{label ?? `Open in ${def.name}`}</span>
+    </button>
+  );
+}
+
+function AgentDropdown({
+  agentIds,
+  theme = 'colorful',
+  onSelect,
+}: {
+  agentIds: AgentId[];
+  theme?: Theme;
+  onSelect: (agentId: AgentId) => void;
+}) {
+  const [hoveredId, setHoveredId] = useState<AgentId | null>(null);
+  const primaryId = agentIds[0];
+  const styles = getButtonStyles(theme, AGENTS[primaryId].color, AGENTS[primaryId].textColor);
+
+  return (
+    <div role="menu" style={styles.dropdown}>
+      {agentIds.map((id) => {
+        const def = AGENTS[id];
+        return (
+          <button
+            key={id}
+            role="menuitem"
+            type="button"
+            style={{
+              ...styles.dropdownItem,
+              ...(hoveredId === id ? styles.dropdownItemHover : {}),
+            }}
+            onClick={() => onSelect(id)}
+            onMouseEnter={() => setHoveredId(id)}
+            onMouseLeave={() => setHoveredId(null)}
+          >
+            <AgentIcon svgString={def.icon} size={16} />
+            <span style={{ flex: 1, textAlign: 'left' }}>{def.name}</span>
+            {def.isWebUrl && (
+              <span style={{ fontSize: '10px', opacity: 0.45 }}>web</span>
+            )}
+            {!def.supportsPromptUrl && !def.isWebUrl && (
+              <span style={{ fontSize: '10px', opacity: 0.45 }} title="Prompt copied to clipboard">
+                clipboard
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function OpenInAgent({
+  agent,
+  agents,
+  theme = 'colorful',
+  label,
+  showIcon = true,
+  className,
+  style,
+  onOpen,
+  prompt,
+  payload,
+  callbackUrl,
+  cwd,
+}: OpenInAgentProps) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const options: OpenOptions = { prompt, payload, callbackUrl, cwd };
+
+  const agentIds: AgentId[] = agent
+    ? [agent]
+    : agents && agents.length > 0
+    ? agents
+    : DEFAULT_AGENT_IDS;
+
+  const primaryId = agentIds[0];
+  const primaryDef = AGENTS[primaryId];
+  const isMulti = agentIds.length > 1;
+  const styles = getButtonStyles(theme, primaryDef.color, primaryDef.textColor);
+
+  useEffect(() => {
+    if (!open) return;
+    function handlePointerDown(e: PointerEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [open]);
+
+  const handleSelect = useCallback(
+    (selectedId: AgentId) => {
+      setOpen(false);
+      triggerAgent(selectedId, options, onOpen);
+    },
+    [options, onOpen],
+  );
+
+  if (!isMulti) {
+    return (
+      <SingleAgentButton
+        agentId={primaryId}
+        options={options}
+        theme={theme}
+        label={label}
+        showIcon={showIcon}
+        className={className}
+        style={style}
+        onOpen={onOpen}
+      />
+    );
+  }
+
+  return (
+    <div ref={containerRef} style={styles.container}>
+      {/* Left: triggers the primary (first) agent */}
+      <SingleAgentButton
+        agentId={primaryId}
+        options={options}
+        theme={theme}
+        label={label ?? `Open in ${primaryDef.name}`}
+        showIcon={showIcon}
+        onOpen={onOpen}
+        splitRight
+      />
+      {/* Right: chevron that opens the agent picker */}
+      <button
+        type="button"
+        style={{
+          ...styles.button,
+          borderTopLeftRadius: 0,
+          borderBottomLeftRadius: 0,
+          padding: '8px 8px',
+        }}
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Choose agent"
+        aria-expanded={open}
+        aria-haspopup="menu"
+      >
+        <ChevronIcon />
+      </button>
+      {open && (
+        <AgentDropdown
+          agentIds={agentIds}
+          theme={theme}
+          onSelect={handleSelect}
+        />
+      )}
+    </div>
+  );
+}
