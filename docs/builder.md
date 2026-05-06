@@ -1,5 +1,5 @@
-# Badge builder
+# Builder
 
-Pick an agent, enter a prompt, and get ready-to-paste badge snippets for GitHub READMEs, HTML pages, or anywhere else.
+Use the live builder below, or open the fuller help page at [/help](/help).
 
 <Builder />

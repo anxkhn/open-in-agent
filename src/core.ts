@@ -1,11 +1,14 @@
 import {
   AGENTS,
   ALL_AGENT_IDS,
+  BADGE_AGENT_IDS,
+  DEFAULT_AGENT_ID,
   DEFAULT_AGENT_IDS,
   PROMPT_CAPABLE_AGENT_IDS,
   buildPromptContent,
+  isBadgeAgentId,
 } from './agents';
-import type { AgentId, OpenOptions } from './types';
+import type { AgentId, BadgeAgentId, OpenOptions } from './types';
 
 /** Returns the deep-link (or web) URL for the given agent and options. */
 export function buildAgentUrl(agent: AgentId, options: OpenOptions): string {
@@ -102,7 +105,10 @@ export function buildCodexThreadUrl(threadId: string): string {
 export {
   AGENTS,
   ALL_AGENT_IDS,
+  BADGE_AGENT_IDS,
+  DEFAULT_AGENT_ID,
   DEFAULT_AGENT_IDS,
   PROMPT_CAPABLE_AGENT_IDS,
+  isBadgeAgentId,
 };
-export type { AgentId, OpenOptions };
+export type { AgentId, BadgeAgentId, OpenOptions };

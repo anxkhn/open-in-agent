@@ -1,6 +1,6 @@
 # open-in-agent worker
 
-Cloudflare Worker that serves SVG badges and deep-link redirect pages for the hosted `open-in-agent.dev` service.
+Cloudflare Worker that serves SVG badges and deep-link redirect pages for the hosted `open-in-agent.dev` service. It only exposes agents that can receive a prompt through the URL; clipboard-fallback agents are package-component only.
 
 ## Routes
 
@@ -11,7 +11,10 @@ Cloudflare Worker that serves SVG badges and deep-link redirect pages for the ho
 | `GET /open/{agent}?prompt=...` | Returns an HTML page that triggers the agent deep link |
 | `GET /` | Redirects to docs |
 
-Badge query params: `label`, `color`, `textColor`.
+Supported agents: `claude`, `claude-cli`, `claude-vscode`, `cursor`, `codex`, `windsurf`, `jetbrains`, `bolt`.
+
+Badge query params: `label`, `color`, `textColor`, `showIcon`, `showLabel`, `icon`.
+Icons are shown by default. Use `showIcon=false` or `icon=false` for text-only badges, `showLabel=false` for an icon-only badge, or `icon=color` to force the color SVG variant.
 Open query params: `prompt` (required), `cwd` (optional).
 
 ## Deploy

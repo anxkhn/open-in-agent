@@ -2,10 +2,12 @@ import {
   CSSProperties,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
-import { AGENTS, DEFAULT_AGENT_IDS, buildPromptContent } from '../agents';
+import { AGENTS, DEFAULT_AGENT_ID, buildPromptContent } from '../agents';
+import { getAgentIconSvg } from '../icons';
 import { getButtonStyles } from '../themes';
 import type { AgentId, OpenOptions, Theme } from '../types';
 
@@ -17,7 +19,7 @@ interface OpenInAgentProps extends OpenOptions {
   agent?: AgentId;
   /**
    * List of agents to offer. Renders a split button with a dropdown picker.
-   * Defaults to `DEFAULT_AGENT_IDS` when neither `agent` nor `agents` is set.
+   * When neither `agent` nor `agents` is set, the component uses Claude Code.
    * A single-item list behaves like the `agent` prop.
    */
   agents?: AgentId[];
@@ -48,7 +50,15 @@ function ChevronIcon() {
 function AgentIcon({ svgString, size = 18 }: { svgString: string; size?: number }) {
   return (
     <span
-      style={{ display: 'flex', alignItems: 'center', width: size, height: size, flexShrink: 0 }}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        width: size,
+        height: size,
+        flexShrink: 0,
+        fontSize: size,
+        lineHeight: 0,
+      }}
       dangerouslySetInnerHTML={{ __html: svgString }}
     />
   );
@@ -125,7 +135,7 @@ function SingleAgentButton({
       onMouseLeave={() => setHovered(false)}
       aria-label={label ?? `Open in ${def.name}`}
     >
-      {showIcon && <AgentIcon svgString={def.icon} />}
+      {showIcon && <AgentIcon svgString={getAgentIconSvg(agentId, theme)} />}
       <span style={styles.label}>{label ?? `Open in ${def.name}`}</span>
     </button>
   );
@@ -161,7 +171,7 @@ function AgentDropdown({
             onMouseEnter={() => setHoveredId(id)}
             onMouseLeave={() => setHoveredId(null)}
           >
-            <AgentIcon svgString={def.icon} size={16} />
+            <AgentIcon svgString={getAgentIconSvg(id, theme)} size={16} />
             <span style={{ flex: 1, textAlign: 'left' }}>{def.name}</span>
             {def.isWebUrl && (
               <span style={{ fontSize: '10px', opacity: 0.45 }}>web</span>
@@ -195,13 +205,16 @@ export function OpenInAgent({
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const options: OpenOptions = { prompt, payload, callbackUrl, cwd };
+  const options: OpenOptions = useMemo(
+    () => ({ prompt, payload, callbackUrl, cwd }),
+    [prompt, payload, callbackUrl, cwd],
+  );
 
   const agentIds: AgentId[] = agent
     ? [agent]
     : agents && agents.length > 0
     ? agents
-    : DEFAULT_AGENT_IDS;
+    : [DEFAULT_AGENT_ID];
 
   const primaryId = agentIds[0];
   const primaryDef = AGENTS[primaryId];

@@ -43,7 +43,7 @@ const FEATURES = [
   {
     title: 'Badge embeds, no install',
     body: 'Use the hosted service to embed agent badges in GitHub READMEs, HTML pages, or anywhere else. No npm, no React — just a URL.',
-    link: '/builder',
+    link: '/help',
     linkText: 'Open builder',
   },
   {
@@ -213,7 +213,7 @@ const url = buildAgentUrl('claude-cli', {
           />
         </div>
         <pre class="embed-code"><code>[![Open in Claude Code]({{ WORKER }}/badge/claude-cli)]({{ WORKER }}/open/claude-cli?prompt=YOUR+PROMPT)</code></pre>
-        <a href="/builder" class="btn-primary btn-sm">Open builder</a>
+        <a href="/help" class="btn-primary btn-sm">Open builder</a>
       </div>
     </section>
 

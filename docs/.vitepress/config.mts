@@ -24,7 +24,7 @@ export default defineConfig({
       { text: 'Agents', link: '/agents' },
       { text: 'API', link: '/api' },
       { text: 'Demo', link: '/demo' },
-      { text: 'Builder', link: '/builder' },
+      { text: 'Help', link: '/help' },
       {
         text: 'npm',
         link: 'https://www.npmjs.com/package/open-in-agent',
@@ -55,7 +55,7 @@ export default defineConfig({
           { text: 'All agents', link: '/agents' },
           { text: 'API reference', link: '/api' },
           { text: 'Demo', link: '/demo' },
-          { text: 'Builder', link: '/builder' },
+          { text: 'Help / builder', link: '/help' },
         ],
       },
     ],

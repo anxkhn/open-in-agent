@@ -15,7 +15,10 @@ const emit = defineEmits<{ open: [agent: AgentId, url: string, copied: boolean] 
 
 const def = computed(() => AGENTS[props.agent]);
 const displayLabel = computed(() => props.label || `Open in ${def.value.name}`);
-const url = computed(() => def.value.buildUrl(props.prompt, props.cwd));
+const url = computed(() => def.value.buildUrl({ prompt: props.prompt, cwd: props.cwd }));
+const iconSvg = computed(() => (
+  props.theme === 'colorful' ? def.value.icons.color : def.value.icons.mono
+));
 const justCopied = ref(false);
 
 async function handleClick() {
@@ -44,6 +47,7 @@ async function handleClick() {
     @click="handleClick"
     :title="justCopied ? 'Prompt copied to clipboard' : displayLabel"
   >
+    <span v-if="showIcon" class="agent-icon" v-html="iconSvg" />
     <span class="btn-label">{{ justCopied ? 'Copied!' : displayLabel }}</span>
     <span v-if="!def.supportsPrompt && !justCopied" class="clipboard-hint" title="Prompt will be copied to clipboard">
       <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" opacity="0.6">
@@ -64,7 +68,7 @@ async function handleClick() {
   font-size: 0.85rem;
   font-weight: 600;
   font-family: 'Instrument Sans', sans-serif;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   cursor: pointer;
   transition: opacity 0.15s, transform 0.12s;
   white-space: nowrap;
@@ -73,6 +77,23 @@ async function handleClick() {
 
 .agent-btn:hover { opacity: 0.85; transform: translateY(-1px); }
 .agent-btn:active { transform: translateY(0); }
+
+.agent-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+  line-height: 0;
+}
+
+.agent-icon :deep(svg) {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
 
 .theme-mono {
   background: #111;

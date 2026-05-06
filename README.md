@@ -7,7 +7,7 @@ Drop it into your docs, dashboard, or app and let users click to start a task in
 ```tsx
 <OpenInAgent
   prompt="Install and configure PostgreSQL on this machine"
-  agents={['claude', 'cursor', 'codex']}
+  agents={['claude-cli', 'cursor', 'codex']}
   theme="colorful"
 />
 ```
@@ -19,11 +19,11 @@ cd demo && pnpm install && pnpm dev
 # → http://localhost:5174
 ```
 
-Covers all 17 agents, all three themes, split button, payload, callback URL, and URL builder helpers.
+Covers both integration modes: the full React/Next component with all 17 agents and clipboard fallback, plus the smaller static badge flow for prompt-link agents.
 
 ## Embed anywhere (no install)
 
-If you just want a badge in a README or a link in plain HTML, use the hosted service at `https://open-in-agent.anaskhaaan-28.workers.dev`. No npm, no React.
+If you just want a badge in a README or a link in plain HTML, use the hosted service at `https://open-in-agent.anaskhaaan-28.workers.dev`. No npm, no React. Badges only support agents that can receive the prompt through the link itself, because a static image/link cannot copy to the system clipboard.
 
 **GitHub README badge:**
 
@@ -38,8 +38,8 @@ Clicking the badge opens a redirect page that auto-triggers the deep link. Users
 **HTML:**
 
 ```html
-<a href="https://open-in-agent.anaskhaaan-28.workers.dev/open/claude?prompt=Fix+the+failing+tests">
-  <img src="https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude" alt="Open in Claude" />
+<a href="https://open-in-agent.anaskhaaan-28.workers.dev/open/claude-cli?prompt=Fix+the+failing+tests">
+  <img src="https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli" alt="Open in Claude Code" />
 </a>
 ```
 
@@ -50,9 +50,24 @@ Clicking the badge opens a redirect page that auto-triggers the deep link. Users
 | `label` | `Open in {Name}` | Override badge text |
 | `color` | agent brand color | Badge background (any CSS hex) |
 | `textColor` | agent text color | Badge text color |
+| `showIcon` | `true` | Set to `false` to hide the icon |
+| `showLabel` | `true` | Set to `false` for an icon-only badge |
+| `icon` | `mono` | `mono`, `color`, or `false` |
 
-**All agents** — replace `claude` with any [AgentId](#agents):
-`claude`, `claude-cli`, `claude-vscode`, `cursor`, `codex`, `windsurf`, `jetbrains`, `copilot`, `bolt`, `vscode`, `vscode-insiders`, `zed`, `warp`, `lmstudio`, `kiro`, `opencode`, `agent`
+Badges include the agent icon by default. Use `/badge/claude-cli?showIcon=false` for a text-only badge, or `/badge/claude-cli?icon=color` for the color icon variant.
+
+**NPM badge helper:**
+
+```ts
+import { buildAgentBadgeSvg } from 'open-in-agent/badge';
+
+const svg = buildAgentBadgeSvg('claude-cli', {
+  showIcon: false,
+});
+```
+
+**Badge agents** — replace `claude-cli` with any prompt-link badge agent:
+`claude`, `claude-cli`, `claude-vscode`, `cursor`, `codex`, `windsurf`, `jetbrains`, `bolt`
 
 **Open endpoint** — `GET /open/{agent}?prompt=...&cwd=...`
 
@@ -80,17 +95,17 @@ import { OpenInAgent } from 'open-in-agent';
 // Single agent — plain button
 <OpenInAgent
   prompt="Scaffold a Next.js app with TypeScript and Tailwind"
-  agent="claude"
+  agent="claude-cli"
 />
 
 // Multi-agent — split button, click left to open first agent, click chevron to pick
 <OpenInAgent
   prompt="Debug this authentication issue"
-  agents={['claude', 'cursor', 'codex', 'windsurf']}
+  agents={['claude-cli', 'cursor', 'codex', 'windsurf']}
   theme="colorful"
 />
 
-// Default — shows the built-in recommended picker (claude, claude-cli, cursor, codex, windsurf, bolt)
+// Default — Claude Code, no props required beyond the prompt
 <OpenInAgent prompt="Install and configure Redis" />
 
 // Pass structured context + a result callback
@@ -98,7 +113,7 @@ import { OpenInAgent } from 'open-in-agent';
   prompt="Analyze the failing job and fix it"
   payload={{ jobId: 'abc-123', errorCode: 500, log: 'OutOfMemoryError...' }}
   callbackUrl="https://myapp.com/api/agent-results"
-  agent="claude"
+  agent="claude-cli"
 />
 ```
 
@@ -108,7 +123,7 @@ import { OpenInAgent } from 'open-in-agent';
 import { openInAgent, buildAgentUrl } from 'open-in-agent/core';
 
 // Navigate to the agent (copies prompt to clipboard for non-URL agents)
-const { url, copied } = await openInAgent('claude', {
+const { url, copied } = await openInAgent('claude-cli', {
   prompt: 'Set up a local Postgres database',
   cwd: '/home/user/myproject',
 });
@@ -122,8 +137,8 @@ const url = buildAgentUrl('cursor', { prompt: 'Review my recent git changes' });
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `prompt` | `string` | required | Natural language task description |
-| `agent` | `AgentId` | — | Single agent — plain button |
-| `agents` | `AgentId[]` | `DEFAULT_AGENT_IDS` | Multi-agent split button |
+| `agent` | `AgentId` | `DEFAULT_AGENT_ID` (`claude-cli`) | Single agent — plain button |
+| `agents` | `AgentId[]` | — | Multi-agent split button |
 | `theme` | `'colorful' \| 'mono' \| 'inherit'` | `'colorful'` | Visual style |
 | `label` | `string` | `"Open in <Name>"` | Override button text |
 | `showIcon` | `boolean` | `true` | Show/hide agent icon |
@@ -148,7 +163,7 @@ const url = buildAgentUrl('cursor', { prompt: 'Review my recent git changes' });
 
 | Agent | ID | Prompt via URL | URL scheme |
 |-------|----|---------------|------------|
-| Claude (Desktop) | `claude` | Yes | `claude://code/new?q=` |
+| Claude (Desktop) | `claude` | Yes | `claude://claude.ai/new?q=` |
 | Claude Code (CLI) | `claude-cli` | Yes | `claude-cli://open?q=` |
 | Claude Code (VS Code) | `claude-vscode` | Yes | `vscode://anthropic.claude-code/open?prompt=` |
 | Cursor | `cursor` | Yes | `cursor://anysphere.cursor-deeplink/prompt?text=` |
@@ -185,7 +200,7 @@ const url = buildAgentUrl('cursor', { prompt: 'Review my recent git changes' });
 ```tsx
 <OpenInAgent
   prompt="Install and start PostgreSQL. First detect the OS (macOS / Linux / Windows distro) and use the correct package manager."
-  agent="claude"
+  agent="claude-cli"
 />
 ```
 
@@ -194,7 +209,7 @@ const url = buildAgentUrl('cursor', { prompt: 'Review my recent git changes' });
 ```tsx
 <OpenInAgent
   prompt="Run the test suite and fix any failing tests. Start with type errors."
-  agents={['claude', 'cursor', 'codex']}
+  agents={['claude-cli', 'cursor', 'codex']}
 />
 ```
 
@@ -204,7 +219,7 @@ const url = buildAgentUrl('cursor', { prompt: 'Review my recent git changes' });
 <OpenInAgent
   prompt="Analyze the error below and fix the root cause"
   payload={{ file: 'src/auth.ts', line: 47, error: 'TypeError: Cannot read property id of undefined' }}
-  agent="claude"
+  agent="claude-cli"
 />
 ```
 
@@ -238,6 +253,8 @@ import {
   getEffectivePrompt,
   AGENTS,
   ALL_AGENT_IDS,
+  BADGE_AGENT_IDS,
+  DEFAULT_AGENT_ID,
   DEFAULT_AGENT_IDS,
   PROMPT_CAPABLE_AGENT_IDS,
 } from 'open-in-agent/core';
@@ -250,8 +267,10 @@ import {
 | `getEffectivePrompt(options)` | Returns the full prompt string (with payload + callbackUrl appended) |
 | `AGENTS` | Map of all `AgentDefinition` objects |
 | `ALL_AGENT_IDS` | All 17 agent IDs |
-| `DEFAULT_AGENT_IDS` | Recommended default set for the picker |
+| `DEFAULT_AGENT_ID` | Default single-agent target: `claude-cli` |
+| `DEFAULT_AGENT_IDS` | Recommended set for opt-in multi-agent pickers |
 | `PROMPT_CAPABLE_AGENT_IDS` | Agents confirmed to pass the prompt via URL |
+| `BADGE_AGENT_IDS` | Agents supported by badge/open URLs |
 
 ### `AgentDefinition` shape
 
@@ -260,6 +279,7 @@ interface AgentDefinition {
   id: AgentId;
   name: string;
   scheme: string;           // e.g. "claude-cli", "vscode", "https", "agent"
+  installUrl: string;
   buildUrl: (options: OpenOptions) => string;
   supportsPromptUrl: boolean;
   isWebUrl?: boolean;       // true for bolt.new — opens in new tab
@@ -267,6 +287,10 @@ interface AgentDefinition {
   color: string;            // brand hex color
   textColor: string;        // contrasting foreground color
   icon: string;             // raw SVG string
+  icons: {
+    color: string;          // color/default SVG
+    mono: string;           // currentColor SVG
+  };
 }
 ```
 

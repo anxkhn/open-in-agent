@@ -1,165 +1,20 @@
+import {
+  AGENTS,
+  BADGE_AGENT_IDS,
+  buildPromptContent,
+  isBadgeAgentId,
+} from '../../src/agents';
+import { getAgentIconSvg, type AgentIconVariant } from '../../src/icons';
+import type { BadgeAgentId, OpenOptions } from '../../src/types';
+
 interface Env {
   DOCS_URL: string;
 }
 
-// ─── Agent metadata ───────────────────────────────────────────────────────────
+// ─── Badge-eligible metadata ─────────────────────────────────────────────────
 
-type AgentId =
-  | 'claude' | 'claude-cli' | 'claude-vscode'
-  | 'cursor' | 'codex' | 'windsurf' | 'jetbrains' | 'copilot' | 'bolt'
-  | 'vscode' | 'vscode-insiders' | 'zed' | 'warp' | 'lmstudio' | 'kiro'
-  | 'opencode' | 'agent';
-
-interface AgentMeta {
-  name: string;
-  color: string;
-  textColor: string;
-  buildUrl: (prompt: string, cwd?: string) => string;
-  installUrl: string;
-  supportsPrompt: boolean;
-}
-
-const AGENTS: Record<AgentId, AgentMeta> = {
-  claude: {
-    name: 'Claude',
-    color: '#CC785C', textColor: '#fff',
-    buildUrl: (p, cwd) => {
-      const q = new URLSearchParams({ q: p });
-      if (cwd) q.set('folder', cwd);
-      return `claude://code/new?${q}`;
-    },
-    installUrl: 'https://claude.ai/download',
-    supportsPrompt: true,
-  },
-  'claude-cli': {
-    name: 'Claude Code',
-    color: '#9B5E43', textColor: '#fff',
-    buildUrl: (p, cwd) => {
-      const q = new URLSearchParams({ q: p });
-      if (cwd) q.set('cwd', cwd);
-      return `claude-cli://open?${q}`;
-    },
-    installUrl: 'https://docs.anthropic.com/en/docs/claude-code/getting-started',
-    supportsPrompt: true,
-  },
-  'claude-vscode': {
-    name: 'Claude Code (VS Code)',
-    color: '#007ACC', textColor: '#fff',
-    buildUrl: (p) => `vscode://anthropic.claude-code/open?${new URLSearchParams({ prompt: p })}`,
-    installUrl: 'https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code',
-    supportsPrompt: true,
-  },
-  cursor: {
-    name: 'Cursor',
-    color: '#1A1A1A', textColor: '#fff',
-    buildUrl: (p) => `cursor://anysphere.cursor-deeplink/prompt?${new URLSearchParams({ text: p })}`,
-    installUrl: 'https://cursor.com/download',
-    supportsPrompt: true,
-  },
-  codex: {
-    name: 'Codex',
-    color: '#0D0D0D', textColor: '#fff',
-    buildUrl: (p, cwd) => {
-      const q = new URLSearchParams({ prompt: p });
-      if (cwd) q.set('path', cwd);
-      return `codex://new?${q}`;
-    },
-    installUrl: 'https://openai.com/blog/openai-codex',
-    supportsPrompt: true,
-  },
-  windsurf: {
-    name: 'Windsurf',
-    color: '#0BC6E3', textColor: '#000',
-    buildUrl: (p, cwd) => {
-      const q = new URLSearchParams({ prompt: p });
-      if (cwd) q.set('folder', cwd);
-      return `windsurf://cascade/newChat?${q}`;
-    },
-    installUrl: 'https://windsurf.com',
-    supportsPrompt: true,
-  },
-  jetbrains: {
-    name: 'JetBrains',
-    color: '#FF318C', textColor: '#fff',
-    buildUrl: (p, cwd) => {
-      const q = new URLSearchParams({ prompt: p, mode: 'Write', newchat: '1' });
-      if (cwd) q.set('project', cwd);
-      return `jetbrains://idea/firebender/chat?${q}`;
-    },
-    installUrl: 'https://www.jetbrains.com/toolbox-app/',
-    supportsPrompt: true,
-  },
-  copilot: {
-    name: 'Copilot',
-    color: '#24292F', textColor: '#fff',
-    buildUrl: () => 'vscode://ms-promptu.promptu',
-    installUrl: 'https://marketplace.visualstudio.com/items?itemName=ms-promptu.promptu',
-    supportsPrompt: false,
-  },
-  bolt: {
-    name: 'Bolt.new',
-    color: '#7C3AED', textColor: '#fff',
-    buildUrl: (p) => `https://bolt.new/?${new URLSearchParams({ prompt: p })}`,
-    installUrl: 'https://bolt.new',
-    supportsPrompt: true,
-  },
-  vscode: {
-    name: 'VS Code',
-    color: '#007ACC', textColor: '#fff',
-    buildUrl: (_, cwd) => cwd ? `vscode://file/${cwd}/` : 'vscode://file/',
-    installUrl: 'https://code.visualstudio.com/download',
-    supportsPrompt: false,
-  },
-  'vscode-insiders': {
-    name: 'VS Code Insiders',
-    color: '#24A17B', textColor: '#fff',
-    buildUrl: (_, cwd) => cwd ? `vscode-insiders://file/${cwd}/` : 'vscode-insiders://file/',
-    installUrl: 'https://code.visualstudio.com/insiders/',
-    supportsPrompt: false,
-  },
-  zed: {
-    name: 'Zed',
-    color: '#084CCF', textColor: '#fff',
-    buildUrl: () => 'zed://settings',
-    installUrl: 'https://zed.dev/download',
-    supportsPrompt: false,
-  },
-  warp: {
-    name: 'Warp',
-    color: '#01A4FF', textColor: '#fff',
-    buildUrl: (_, cwd) => cwd ? `warp://action/new_window?path=${encodeURIComponent(cwd)}` : 'warp://action/new_window',
-    installUrl: 'https://www.warp.dev',
-    supportsPrompt: false,
-  },
-  lmstudio: {
-    name: 'LM Studio',
-    color: '#6C3FC5', textColor: '#fff',
-    buildUrl: () => 'lmstudio://',
-    installUrl: 'https://lmstudio.ai',
-    supportsPrompt: false,
-  },
-  kiro: {
-    name: 'Kiro',
-    color: '#FF9900', textColor: '#000',
-    buildUrl: (_, cwd) => cwd ? `kiro://file/${cwd}/` : 'kiro://file/',
-    installUrl: 'https://kiro.dev',
-    supportsPrompt: false,
-  },
-  opencode: {
-    name: 'OpenCode',
-    color: '#6B4FBB', textColor: '#fff',
-    buildUrl: (p) => `opencode://new?${new URLSearchParams({ prompt: p })}`,
-    installUrl: 'https://opencode.ai',
-    supportsPrompt: false,
-  },
-  agent: {
-    name: 'Agent (Draft)',
-    color: '#475569', textColor: '#fff',
-    buildUrl: (p) => `agent://localhost/task?${new URLSearchParams({ prompt: p })}`,
-    installUrl: 'https://datatracker.ietf.org/doc/draft-narvaneni-agent-uri/',
-    supportsPrompt: true,
-  },
-};
+const badgeAgentList = BADGE_AGENT_IDS.join(', ');
+type BadgeAgent = (typeof AGENTS)[BadgeAgentId];
 
 // ─── Badge SVG ────────────────────────────────────────────────────────────────
 
@@ -176,21 +31,48 @@ function textWidth(text: string): number {
   return Math.ceil(w);
 }
 
-function buildBadgeSvg(label: string, color: string, textColor: string): string {
-  const tw = textWidth(label);
-  const width = tw + 24; // 12px padding each side
-  const cx = Math.round(width / 2);
+function buildBadgeSvg(
+  label: string,
+  color: string,
+  textColor: string,
+  icon?: string,
+  showLabel = true,
+): string {
+  const visibleLabel = showLabel || !icon ? label : '';
+  const tw = visibleLabel ? textWidth(visibleLabel) : 0;
+  const iconWidth = icon ? 28 : 0;
+  const textWidthWithPadding = visibleLabel ? tw + 24 : 0;
+  const width = Math.max(28, iconWidth + textWidthWithPadding);
+  const textX = iconWidth + Math.round(textWidthWithPadding / 2);
   const esc = label.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const visibleEsc = visibleLabel.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const iconX = visibleLabel ? 8 : Math.round((width - 16) / 2);
+  const iconMarkup = icon
+    ? `<g transform="translate(${iconX} 6)" style="color:${textColor};font-size:16px">${icon}</g>`
+    : '';
+  const labelMarkup = visibleLabel
+    ? `<text x="${textX}" y="19" text-anchor="middle" fill="${textColor}" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="0">${visibleEsc}</text>`
+    : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="28" role="img" aria-label="${esc}">
   <title>${esc}</title>
   <rect width="${width}" height="28" rx="4" fill="${color}"/>
-  <text x="${cx}" y="19" text-anchor="middle" fill="${textColor}" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="0.3">${esc}</text>
+  ${iconMarkup}
+  ${labelMarkup}
 </svg>`;
+}
+
+function parseBoolean(value: string | null, defaultValue: boolean): boolean {
+  if (value === null) return defaultValue;
+  return !['0', 'false', 'no', 'off'].includes(value.toLowerCase());
+}
+
+function parseIconVariant(value: string | null): AgentIconVariant {
+  return value === 'color' ? 'color' : 'mono';
 }
 
 // ─── Redirect page HTML ───────────────────────────────────────────────────────
 
-function buildRedirectPage(agent: AgentMeta, deepLink: string, prompt: string): string {
+function buildRedirectPage(agent: BadgeAgent, deepLink: string, prompt: string): string {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const promptSnippet = prompt.length > 80 ? prompt.slice(0, 80) + '…' : prompt;
   const deepLinkEsc = esc(deepLink);
@@ -240,7 +122,6 @@ export default {
     const parts = url.pathname.replace(/^\//, '').split('/');
     const segment = parts[0];
     const rawAgent = parts[1]?.replace(/\.svg$/, '');
-    const agentId = rawAgent as AgentId;
     const docsUrl = env.DOCS_URL ?? 'https://github.com/anaskhan/open-in-agent';
 
     const cors = {
@@ -257,12 +138,17 @@ export default {
     }
 
     // GET /badge/{agent}  or  /badge/{agent}.svg
-    if (segment === 'badge' && agentId && agentId in AGENTS) {
+    if (segment === 'badge' && rawAgent && isBadgeAgentId(rawAgent)) {
+      const agentId = rawAgent;
       const agent = AGENTS[agentId];
       const label = url.searchParams.get('label') ?? `Open in ${agent.name}`;
       const color = url.searchParams.get('color') ?? agent.color;
       const textColor = url.searchParams.get('textColor') ?? agent.textColor;
-      const svg = buildBadgeSvg(label, color, textColor);
+      const iconParam = url.searchParams.get('icon');
+      const showIcon = parseBoolean(url.searchParams.get('showIcon') ?? iconParam, true);
+      const showLabel = parseBoolean(url.searchParams.get('showLabel'), true);
+      const icon = showIcon ? getAgentIconSvg(agentId, parseIconVariant(iconParam)) : undefined;
+      const svg = buildBadgeSvg(label, color, textColor, icon, showLabel);
       return new Response(svg, {
         headers: {
           ...cors,
@@ -272,8 +158,19 @@ export default {
       });
     }
 
+    if (segment === 'badge' && rawAgent) {
+      return new Response(`Badges only support prompt-link agents: ${badgeAgentList}`, {
+        status: 400,
+        headers: {
+          ...cors,
+          'Content-Type': 'text/plain;charset=UTF-8',
+        },
+      });
+    }
+
     // GET /open/{agent}?prompt=...&cwd=...
-    if (segment === 'open' && agentId && agentId in AGENTS) {
+    if (segment === 'open' && rawAgent && isBadgeAgentId(rawAgent)) {
+      const agentId = rawAgent;
       const agent = AGENTS[agentId];
       const prompt = url.searchParams.get('prompt') ?? '';
       const cwd = url.searchParams.get('cwd') ?? undefined;
@@ -282,13 +179,24 @@ export default {
         return Response.redirect(docsUrl, 302);
       }
 
-      const deepLink = agent.buildUrl(prompt, cwd);
-      const html = buildRedirectPage(agent, deepLink, prompt);
+      const options: OpenOptions = { prompt, cwd };
+      const deepLink = agent.buildUrl(options);
+      const html = buildRedirectPage(agent, deepLink, buildPromptContent(options));
       return new Response(html, {
         headers: {
           ...cors,
           'Content-Type': 'text/html;charset=UTF-8',
           'Cache-Control': 'no-store',
+        },
+      });
+    }
+
+    if (segment === 'open' && rawAgent) {
+      return new Response(`Open badges cannot use clipboard-only agents. Supported agents: ${badgeAgentList}`, {
+        status: 400,
+        headers: {
+          ...cors,
+          'Content-Type': 'text/plain;charset=UTF-8',
         },
       });
     }

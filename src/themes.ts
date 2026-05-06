@@ -144,7 +144,6 @@ export function getButtonStyles(
     };
   }
 
-  // inherit theme
   return {
     ...base,
     button: {

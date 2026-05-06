@@ -1,7 +1,5 @@
-// React component
 export { OpenInAgent } from './react/OpenInAgent';
 
-// Core utilities (framework-agnostic)
 export {
   buildAgentUrl,
   buildCodexThreadUrl,
@@ -11,14 +9,21 @@ export {
   openInAgent,
 } from './core';
 
-// Agent registry
+export { buildAgentBadgeSvg } from './badge';
+
+export { AGENT_ICONS, getAgentIconSvg } from './icons';
+
 export {
   AGENTS,
   ALL_AGENT_IDS,
+  BADGE_AGENT_IDS,
+  DEFAULT_AGENT_ID,
   DEFAULT_AGENT_IDS,
   PROMPT_CAPABLE_AGENT_IDS,
   getAgent,
+  isBadgeAgentId,
 } from './agents';
 
-// Types
-export type { AgentDefinition, AgentId, OpenOptions, Theme } from './types';
+export type { AgentBadgeOptions } from './badge';
+export type { AgentIconVariant } from './icons';
+export type { AgentDefinition, AgentIconSet, AgentId, BadgeAgentId, OpenOptions, Theme } from './types';

@@ -4,6 +4,7 @@ export default defineConfig({
   entry: {
     index: 'src/index.ts',
     core: 'src/core.ts',
+    badge: 'src/badge.ts',
   },
   format: ['esm', 'cjs'],
   dts: true,

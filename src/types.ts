@@ -1,6 +1,6 @@
 export type AgentId =
   // Claude family
-  | 'claude'           // Claude Desktop app — claude://code/new?q=
+  | 'claude'           // Claude Desktop app — claude://claude.ai/new?q=
   | 'claude-cli'       // Claude Code CLI — claude-cli://open?q=
   | 'claude-vscode'    // Claude Code VS Code extension — vscode://anthropic.claude-code/open?prompt=
   // Other AI IDEs / apps
@@ -21,7 +21,24 @@ export type AgentId =
   // IETF draft standard (no implementations yet)
   | 'agent';           // IETF draft-narvaneni-agent-uri-03 — agent:// (expires Oct 2026)
 
+export type BadgeAgentId =
+  | 'claude'
+  | 'claude-cli'
+  | 'claude-vscode'
+  | 'cursor'
+  | 'codex'
+  | 'windsurf'
+  | 'jetbrains'
+  | 'bolt';
+
 export type Theme = 'colorful' | 'mono' | 'inherit';
+
+export interface AgentIconSet {
+  /** Full-color/default SVG variant. */
+  color: string;
+  /** Single-color SVG variant that follows currentColor. */
+  mono: string;
+}
 
 export interface OpenOptions {
   /** Natural language prompt / task description */
@@ -39,6 +56,8 @@ export interface AgentDefinition {
   name: string;
   /** Registered OS URL scheme, e.g. "claude-cli". "https" for web-based agents. */
   scheme: string;
+  /** Official install or setup URL for redirect pages and docs. */
+  installUrl: string;
   /** Build the deep-link (or web) URL for the given options */
   buildUrl: (options: OpenOptions) => string;
   /**
@@ -61,6 +80,8 @@ export interface AgentDefinition {
   color: string;
   /** Foreground color that contrasts with `color` */
   textColor: string;
-  /** Raw SVG string, viewBox="0 0 24 24", fill="currentColor" */
+  /** Raw SVG string for the default color icon. */
   icon: string;
+  /** Raw SVG strings for color and mono render modes. */
+  icons: AgentIconSet;
 }

@@ -11,8 +11,8 @@ import { OpenInAgent } from 'open-in-agent';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `prompt` | `string` | **required** | Natural language task description |
-| `agent` | `AgentId` | — | Single agent — renders a plain button |
-| `agents` | `AgentId[]` | `DEFAULT_AGENT_IDS` | Multi-agent split button |
+| `agent` | `AgentId` | `DEFAULT_AGENT_ID` (`claude-cli`) | Single agent — renders a plain button |
+| `agents` | `AgentId[]` | — | Multi-agent split button |
 | `theme` | `Theme` | `'colorful'` | Visual style: `colorful`, `mono`, or `inherit` |
 | `label` | `string` | `"Open in <Name>"` | Override button text |
 | `showIcon` | `boolean` | `true` | Show or hide the agent icon |
@@ -23,7 +23,7 @@ import { OpenInAgent } from 'open-in-agent';
 | `style` | `CSSProperties` | — | Inline style on the root element |
 | `onOpen` | `(agent: AgentId, url: string, copied: boolean) => void` | — | Called after the link fires |
 
-When both `agent` and `agents` are omitted, `DEFAULT_AGENT_IDS` is used.
+When both `agent` and `agents` are omitted, `DEFAULT_AGENT_ID` is used.
 
 ## Core export
 
@@ -38,7 +38,7 @@ import { openInAgent, buildAgentUrl, getEffectivePrompt } from 'open-in-agent/co
 Navigates to the agent's deep link and returns the result. Web agents (bolt.new) open in a new tab. Agents without prompt URL support copy the prompt to clipboard.
 
 ```ts
-const { url, copied } = await openInAgent('claude', {
+const { url, copied } = await openInAgent('claude-cli', {
   prompt: 'Set up a local Postgres database',
   cwd: '/home/user/project',
 });
@@ -79,6 +79,28 @@ const text = getEffectivePrompt({
 ```
 
 **Returns:** `string`
+
+## Badge export
+
+Import from `open-in-agent/badge` to generate the same SVG badges shipped by the hosted Worker. Badge generation intentionally accepts only `BadgeAgentId` values because static badges cannot use the component's clipboard fallback.
+
+```ts
+import { buildAgentBadgeSvg } from 'open-in-agent/badge';
+
+const svg = buildAgentBadgeSvg('claude-cli', {
+  iconVariant: 'mono',
+  showIcon: true,
+});
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | `"Open in <Name>"` | Override badge text |
+| `color` | `string` | agent brand color | Badge background |
+| `textColor` | `string` | agent text color | Badge foreground |
+| `showIcon` | `boolean` | `true` | Show or hide the icon |
+| `showLabel` | `boolean` | `true` | Show or hide the text label |
+| `iconVariant` | `'color' \| 'mono'` | `'mono'` | Icon render mode |
 
 ## URL builder helpers
 
@@ -139,6 +161,14 @@ type AgentId =
   | 'opencode' | 'agent';
 ```
 
+### `BadgeAgentId`
+
+```ts
+type BadgeAgentId =
+  | 'claude' | 'claude-cli' | 'claude-vscode'
+  | 'cursor' | 'codex' | 'windsurf' | 'jetbrains' | 'bolt';
+```
+
 ### `Theme`
 
 ```ts
@@ -165,6 +195,7 @@ interface AgentDefinition {
   id: AgentId;
   name: string;
   scheme: string;
+  installUrl: string;
   buildUrl: (options: OpenOptions) => string;
   supportsPromptUrl: boolean;
   isWebUrl?: boolean;
@@ -172,13 +203,24 @@ interface AgentDefinition {
   color: string;
   textColor: string;
   icon: string;
+  icons: {
+    color: string;
+    mono: string;
+  };
 }
 ```
 
 ## Constants
 
 ```ts
-import { AGENTS, ALL_AGENT_IDS, PROMPT_CAPABLE_AGENT_IDS, DEFAULT_AGENT_IDS } from 'open-in-agent';
+import {
+  AGENTS,
+  ALL_AGENT_IDS,
+  BADGE_AGENT_IDS,
+  DEFAULT_AGENT_ID,
+  DEFAULT_AGENT_IDS,
+  PROMPT_CAPABLE_AGENT_IDS,
+} from 'open-in-agent';
 ```
 
 | Export | Type | Description |
@@ -186,7 +228,9 @@ import { AGENTS, ALL_AGENT_IDS, PROMPT_CAPABLE_AGENT_IDS, DEFAULT_AGENT_IDS } fr
 | `AGENTS` | `Record<AgentId, AgentDefinition>` | Full definition for all 17 agents |
 | `ALL_AGENT_IDS` | `AgentId[]` | All 17 agent IDs |
 | `PROMPT_CAPABLE_AGENT_IDS` | `AgentId[]` | 8 agents that accept a prompt via URL |
-| `DEFAULT_AGENT_IDS` | `AgentId[]` | Default picker set (claude, claude-cli, cursor, codex, windsurf, bolt) |
+| `BADGE_AGENT_IDS` | `BadgeAgentId[]` | Agents available through hosted/static badge mode |
+| `DEFAULT_AGENT_ID` | `BadgeAgentId` | Default component target: `claude-cli` |
+| `DEFAULT_AGENT_IDS` | `AgentId[]` | Recommended picker set (claude-cli, claude-vscode, claude, cursor, codex, windsurf, bolt) |
 
 ## `getAgent(id)`
 
@@ -195,9 +239,9 @@ Looks up a single agent definition.
 ```ts
 import { getAgent } from 'open-in-agent';
 
-const def = getAgent('claude');
-console.log(def.name);   // "Claude"
-console.log(def.color);  // "#CC785C"
+const def = getAgent('claude-cli');
+console.log(def.name);   // "Claude Code (CLI)"
+console.log(def.color);  // "#9B5E43"
 ```
 
 ## `/core` package

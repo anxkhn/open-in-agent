@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import AgentButton from './AgentButton.vue';
-import { AGENTS, ALL_AGENT_IDS, PROMPT_CAPABLE_IDS, DEFAULT_AGENT_IDS, type AgentId } from '../agents';
-import { buildAgentUrl } from '../buildUrl';
+import { AGENTS, ALL_AGENT_IDS, DEFAULT_AGENT_IDS, type AgentId } from '../agents';
 
 type Theme = 'colorful' | 'mono' | 'inherit';
 
@@ -15,12 +14,12 @@ function onOpen(agent: AgentId, url: string, copied: boolean) {
 
 // split button state
 const splitOpen = ref(false);
-const splitAgents: AgentId[] = ['claude', 'cursor', 'codex', 'windsurf', 'jetbrains', 'bolt'];
+const splitAgents: AgentId[] = ['claude-cli', 'claude-vscode', 'cursor', 'codex', 'windsurf', 'jetbrains', 'bolt'];
 
 function openSplit(agent: AgentId) {
   splitOpen.value = false;
-  onOpen(agent, AGENTS[agent].buildUrl('Debug the failing auth tests'), false);
-  const url = AGENTS[agent].buildUrl('Debug the failing auth tests. Run the test suite first, then fix root cause.');
+  onOpen(agent, AGENTS[agent].buildUrl({ prompt: 'Debug the failing auth tests' }), false);
+  const url = AGENTS[agent].buildUrl({ prompt: 'Debug the failing auth tests. Run the test suite first, then fix root cause.' });
   if (AGENTS[agent].isWebUrl) window.open(url, '_blank', 'noopener');
   else window.location.href = url;
 }
@@ -44,13 +43,13 @@ function openSplit(agent: AgentId) {
     <section class="demo-section">
       <h3>Single agent</h3>
       <div class="row">
-        <AgentButton agent="claude"   :prompt="'Install and configure PostgreSQL on this machine'" :theme="theme" @open="onOpen" />
+        <AgentButton agent="claude-cli"   :prompt="'Install and configure PostgreSQL on this machine'" :theme="theme" @open="onOpen" />
+        <AgentButton agent="claude-vscode" :prompt="'Install and configure PostgreSQL on this machine'" :theme="theme" @open="onOpen" />
         <AgentButton agent="cursor"   :prompt="'Install and configure PostgreSQL on this machine'" :theme="theme" @open="onOpen" />
         <AgentButton agent="codex"    :prompt="'Install and configure PostgreSQL on this machine'" :theme="theme" @open="onOpen" />
         <AgentButton agent="windsurf" :prompt="'Install and configure PostgreSQL on this machine'" :theme="theme" @open="onOpen" />
-        <AgentButton agent="bolt"     :prompt="'Install and configure PostgreSQL on this machine'" :theme="theme" @open="onOpen" />
       </div>
-      <div class="url-preview">{{ AGENTS['claude'].buildUrl('Install and configure PostgreSQL on this machine') }}</div>
+      <div class="url-preview">{{ AGENTS['claude-cli'].buildUrl({ prompt: 'Install and configure PostgreSQL on this machine' }) }}</div>
     </section>
 
     <!-- 2. Split button -->
@@ -94,7 +93,7 @@ function openSplit(agent: AgentId) {
           @open="onOpen"
         />
       </div>
-      <p class="note">The built-in recommended set: claude, claude-cli, cursor, codex, windsurf, bolt.</p>
+      <p class="note">The built-in recommended picker starts with Claude Code, then offers VS Code, Claude, Cursor, Codex, Windsurf, and Bolt.new.</p>
     </section>
 
     <!-- 4. Themes side-by-side -->
@@ -103,7 +102,7 @@ function openSplit(agent: AgentId) {
       <div class="themes-grid">
         <div v-for="t in ['colorful','mono','inherit']" :key="t" class="theme-row">
           <span class="theme-label">{{ t }}</span>
-          <AgentButton agent="claude" prompt="Review my last commit for security issues" :theme="t as Theme" @open="onOpen" />
+          <AgentButton agent="claude-cli" prompt="Review my last commit for security issues" :theme="t as Theme" @open="onOpen" />
         </div>
       </div>
     </section>
@@ -112,7 +111,7 @@ function openSplit(agent: AgentId) {
     <section class="demo-section">
       <h3>Custom labels</h3>
       <div class="row">
-        <AgentButton agent="claude"     prompt="Security-review this PR for OWASP top-10 vulnerabilities" :theme="theme" label="Security review" @open="onOpen" />
+        <AgentButton agent="claude-cli" prompt="Security-review this PR for OWASP top-10 vulnerabilities" :theme="theme" label="Security review" @open="onOpen" />
         <AgentButton agent="cursor"     prompt="Write unit tests for all exported functions"               :theme="theme" label="Write tests"     @open="onOpen" />
         <AgentButton agent="claude-cli" prompt="Migrate to the latest Prisma schema"                       :theme="theme" label="Migrate schema"   @open="onOpen" />
       </div>
@@ -122,8 +121,8 @@ function openSplit(agent: AgentId) {
     <section class="demo-section">
       <h3>OS-aware install</h3>
       <div class="row">
-        <AgentButton agent="claude"     prompt="Install Redis on this machine. First detect the OS (macOS / Linux / Windows). Use the correct package manager and verify the service is running." :theme="theme" label="Install Redis" @open="onOpen" />
         <AgentButton agent="claude-cli" prompt="Install Redis on this machine. First detect the OS (macOS / Linux / Windows). Use the correct package manager and verify the service is running." :theme="theme" label="Install Redis" @open="onOpen" />
+        <AgentButton agent="claude-vscode" prompt="Install Redis on this machine. First detect the OS (macOS / Linux / Windows). Use the correct package manager and verify the service is running." :theme="theme" label="Install Redis" @open="onOpen" />
         <AgentButton agent="codex"      prompt="Install Redis on this machine. First detect the OS (macOS / Linux / Windows). Use the correct package manager and verify the service is running." :theme="theme" label="Install Redis" @open="onOpen" />
       </div>
     </section>

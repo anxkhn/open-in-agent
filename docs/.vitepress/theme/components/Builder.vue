@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { AGENTS, ALL_AGENT_IDS, type AgentId } from '../agents';
+import AgentButton from './AgentButton.vue';
+import { AGENTS, ALL_AGENT_IDS, BADGE_AGENT_IDS, DEFAULT_AGENT_ID, type AgentId } from '../agents';
 
 const WORKER = 'https://open-in-agent.anaskhaaan-28.workers.dev';
 
@@ -19,10 +20,26 @@ async function copyText(text: string, key: string) {
 }
 
 // ── Embed tab ──────────────────────────────────────────────────
-const embedAgent    = ref<AgentId>('claude-cli');
+const embedAgent    = ref(BADGE_AGENT_IDS[0]);
 const embedAgentDef = computed(() => AGENTS[embedAgent.value]);
+const badgeLabel = ref('');
+const badgeColor = ref('');
+const badgeShowIcon = ref(true);
+const badgeShowLabel = ref(true);
+const badgeIconVariant = ref<'mono' | 'color'>('mono');
 
-const badgeUrl = computed(() => `${WORKER}/badge/${embedAgent.value}`);
+const badgeDisplayLabel = computed(() => badgeLabel.value || `Open in ${embedAgentDef.value.name}`);
+
+const badgeUrl = computed(() => {
+  const p = new URLSearchParams();
+  if (badgeLabel.value) p.set('label', badgeLabel.value);
+  if (badgeColor.value) p.set('color', badgeColor.value);
+  if (!badgeShowIcon.value) p.set('showIcon', 'false');
+  if (!badgeShowLabel.value) p.set('showLabel', 'false');
+  if (badgeIconVariant.value !== 'mono') p.set('icon', badgeIconVariant.value);
+  const qs = p.toString();
+  return `${WORKER}/badge/${embedAgent.value}${qs ? `?${qs}` : ''}`;
+});
 
 const openUrl = computed(() => {
   const p = new URLSearchParams({ prompt: prompt.value });
@@ -31,18 +48,18 @@ const openUrl = computed(() => {
 });
 
 const markdownSnippet = computed(() =>
-  `[![Open in ${embedAgentDef.value.name}](${badgeUrl.value})](${openUrl.value})`
+  `[![${badgeDisplayLabel.value}](${badgeUrl.value})](${openUrl.value})`
 );
 
 const htmlSnippet = computed(() =>
-  `<a href="${openUrl.value}">\n  <img src="${badgeUrl.value}" alt="Open in ${embedAgentDef.value.name}" />\n</a>`
+  `<a href="${openUrl.value}">\n  <img src="${badgeUrl.value}" alt="${badgeDisplayLabel.value}" />\n</a>`
 );
 
 // ── React tab ──────────────────────────────────────────────────
 type ReactMode = 'single' | 'multi';
 const reactMode    = ref<ReactMode>('single');
-const reactAgent   = ref<AgentId>('claude-cli');
-const reactAgents  = ref<AgentId[]>(['claude-cli', 'cursor', 'codex']);
+const reactAgent   = ref<AgentId>(DEFAULT_AGENT_ID);
+const reactAgents  = ref<AgentId[]>(['claude-cli', 'claude-vscode', 'cursor', 'codex']);
 const reactTheme   = ref<'colorful' | 'mono' | 'inherit'>('colorful');
 const reactLabel   = ref('');
 const reactShowIcon = ref(true);
@@ -63,7 +80,7 @@ const reactCode = computed(() => {
   const lines: string[] = ['<OpenInAgent'];
   lines.push(`  prompt="${prompt.value || 'Your task here'}"`);
   if (reactMode.value === 'single') {
-    lines.push(`  agent="${reactAgent.value}"`);
+    if (reactAgent.value !== DEFAULT_AGENT_ID) lines.push(`  agent="${reactAgent.value}"`);
   } else {
     lines.push(`  agents={[${reactAgents.value.map(a => `'${a}'`).join(', ')}]}`);
   }
@@ -78,6 +95,12 @@ const reactCode = computed(() => {
   lines.push('/>');
   return lines.join('\n');
 });
+
+const reactPreviewAgent = computed(() => (
+  reactMode.value === 'single' ? reactAgent.value : reactAgents.value[0] || DEFAULT_AGENT_ID
+));
+
+const reactPreviewLabel = computed(() => reactLabel.value || undefined);
 </script>
 
 <template>
@@ -85,7 +108,7 @@ const reactCode = computed(() => {
 
     <!-- Tab bar -->
     <div class="tabs">
-      <button :class="['tab', { active: tab === 'embed' }]" @click="tab = 'embed'">Badge embed</button>
+      <button :class="['tab', { active: tab === 'embed' }]" @click="tab = 'embed'">Badge button</button>
       <button :class="['tab', { active: tab === 'react' }]" @click="tab = 'react'">React component</button>
     </div>
 
@@ -106,7 +129,7 @@ const reactCode = computed(() => {
       <div class="field">
         <label>Agent</label>
         <div class="pill-grid">
-          <button v-for="id in ALL_AGENT_IDS" :key="id"
+          <button v-for="id in BADGE_AGENT_IDS" :key="id"
             class="pill"
             :class="{ active: embedAgent === id }"
             :style="embedAgent === id ? { background: AGENTS[id].color, borderColor: AGENTS[id].color, color: AGENTS[id].textColor } : {}"
@@ -114,9 +137,36 @@ const reactCode = computed(() => {
         </div>
       </div>
 
+      <div class="badge-options">
+        <div class="field">
+          <label>Label</label>
+          <input v-model="badgeLabel" placeholder="Open in Claude Code" />
+        </div>
+        <div class="field">
+          <label>Background color</label>
+          <input v-model="badgeColor" placeholder="#9B5E43" />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" v-model="badgeShowIcon" />
+          Show logo
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" v-model="badgeShowLabel" />
+          Show label
+        </label>
+        <div class="field">
+          <label>Logo variant</label>
+          <div class="seg">
+            <button v-for="variant in ['mono','color']" :key="variant"
+              :class="['seg-opt', { active: badgeIconVariant === variant }]"
+              @click="badgeIconVariant = variant as any">{{ variant }}</button>
+          </div>
+        </div>
+      </div>
+
       <div class="output-panel" v-if="prompt">
         <div class="preview-row">
-          <img :src="badgeUrl" :alt="`Open in ${embedAgentDef.name}`" class="badge-img" />
+          <img :src="badgeUrl" :alt="badgeDisplayLabel" class="badge-img" />
           <a :href="openUrl" target="_blank" rel="noopener" class="test-btn"
             :style="{ background: embedAgentDef.color, color: embedAgentDef.textColor }">
             Test open
@@ -214,6 +264,38 @@ const reactCode = computed(() => {
 
         <!-- Generated code -->
         <div class="react-right">
+          <div class="component-preview">
+            <span class="snippet-label">Live preview</span>
+            <div class="preview-stage">
+              <template v-if="reactMode === 'single'">
+                <AgentButton
+                  :agent="reactAgent"
+                  :prompt="prompt"
+                  :theme="reactTheme"
+                  :label="reactPreviewLabel"
+                  :cwd="reactCwd || cwd"
+                  :show-icon="reactShowIcon"
+                />
+              </template>
+              <template v-else>
+                <div class="multi-preview">
+                  <AgentButton
+                    :agent="reactPreviewAgent"
+                    :prompt="prompt"
+                    :theme="reactTheme"
+                    :label="reactPreviewLabel || `Open in ${AGENTS[reactPreviewAgent].name}`"
+                    :cwd="reactCwd || cwd"
+                    :show-icon="reactShowIcon"
+                  />
+                  <button class="preview-chevron" aria-label="Choose agent">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                      <path d="M6 8L1 3h10L6 8z"/>
+                    </svg>
+                  </button>
+                </div>
+              </template>
+            </div>
+          </div>
           <div class="snippet">
             <div class="snippet-header">
               <span class="snippet-label">JSX</span>
@@ -332,6 +414,13 @@ textarea:focus, input:focus {
 
 .pill:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
 
+.badge-options {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(150px, 0.8fr) auto auto minmax(150px, 0.8fr);
+  gap: 12px;
+  align-items: end;
+}
+
 /* Segmented control */
 .seg {
   display: flex;
@@ -376,6 +465,7 @@ textarea:focus, input:focus {
   font-size: 0.85rem;
   color: var(--vp-c-text-2);
   cursor: pointer;
+  min-height: 38px;
 }
 
 /* Output panel (embed tab) */
@@ -421,6 +511,50 @@ textarea:focus, input:focus {
   align-items: start;
 }
 
+.react-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.component-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.preview-stage {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
+}
+
+.multi-preview {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.multi-preview :deep(.agent-btn) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.preview-chevron {
+  display: inline-flex;
+  width: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--vp-c-divider);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  background: var(--vp-c-bg-elv);
+  color: var(--vp-c-text-2);
+}
+
 /* Snippets */
 .snippet {
   display: flex;
@@ -439,7 +573,7 @@ textarea:focus, input:focus {
   font-weight: 600;
   color: var(--vp-c-text-3);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   font-family: 'JetBrains Mono', monospace;
 }
 
@@ -497,5 +631,6 @@ pre code {
 @media (max-width: 700px) {
   .react-grid { grid-template-columns: 1fr; }
   .options-row { grid-template-columns: 1fr; }
+  .badge-options { grid-template-columns: 1fr; }
 }
 </style>
