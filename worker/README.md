@@ -19,7 +19,7 @@ Open query params: `prompt` (required), `cwd` (optional).
 ```bash
 cd worker
 pnpm install
-pnpm deploy
+pnpm run deploy
 ```
 
 Requires a Cloudflare account. The free Workers plan includes 100,000 requests/day.
