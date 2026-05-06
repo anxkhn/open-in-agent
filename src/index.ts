@@ -21,6 +21,8 @@ export {
   DEFAULT_AGENT_IDS,
   PROMPT_CAPABLE_AGENT_IDS,
   getAgent,
+  getDefaultAgentLabel,
+  getDefaultBadgeLabel,
   isBadgeAgentId,
 } from './agents';
 

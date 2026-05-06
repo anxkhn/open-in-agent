@@ -1,4 +1,4 @@
-import { AGENTS, isBadgeAgentId } from './agents';
+import { AGENTS, getDefaultBadgeLabel, isBadgeAgentId } from './agents';
 import { getAgentIconSvg, type AgentIconVariant } from './icons';
 import type { BadgeAgentId } from './types';
 
@@ -32,13 +32,11 @@ function textWidth(text: string): number {
 }
 
 function escapeSvgText(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function getDefaultBadgeLabel(agentId: BadgeAgentId, agentName: string): string {
-  if (agentId === 'claude-cli') return 'Open in Claude Code';
-  if (agentId === 'claude-vscode') return 'Open in Claude Code';
-  return `Open in ${agentName}`;
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 export function buildAgentBadgeSvg(agentId: BadgeAgentId, options: AgentBadgeOptions = {}): string {
@@ -47,26 +45,31 @@ export function buildAgentBadgeSvg(agentId: BadgeAgentId, options: AgentBadgeOpt
   }
 
   const agent = AGENTS[agentId];
-  const label = options.label ?? getDefaultBadgeLabel(agentId, agent.name);
+  const label = options.label ?? getDefaultBadgeLabel(agentId);
   const color = options.color ?? agent.color;
   const textColor = options.textColor ?? agent.textColor;
+  const iconVariant = options.iconVariant ?? 'mono';
   const icon = options.showIcon === false
     ? undefined
-    : getAgentIconSvg(agentId, options.iconVariant ?? 'mono');
-  const iconColor = options.iconVariant === 'color' ? agent.color : textColor;
+    : getAgentIconSvg(agentId, iconVariant);
+  const isColorIcon = iconVariant === 'color';
 
   const showLabel = options.showLabel !== false || !icon;
   const visibleLabel = showLabel ? label : '';
   const textBoxWidth = visibleLabel ? textWidth(visibleLabel) + 14 : 0;
-  const iconBoxWidth = icon ? 22 : 0;
+  const iconBoxWidth = icon ? (isColorIcon ? 28 : 22) : 0;
   const width = Math.max(24, iconBoxWidth + textBoxWidth);
   const textX = iconBoxWidth + Math.round(textBoxWidth / 2);
   const escapedLabel = escapeSvgText(label);
   const escapedVisibleLabel = escapeSvgText(visibleLabel);
-  const iconX = visibleLabel ? 6 : Math.round((width - 14) / 2);
-  const iconMarkup = icon
-    ? `<g transform="translate(${iconX} 5)" style="color:${iconColor};font-size:14px">${icon}</g>`
-    : '';
+  const iconX = visibleLabel
+    ? (isColorIcon ? 5 : 6)
+    : Math.round((width - (isColorIcon ? 18 : 14)) / 2);
+  const iconMarkup = !icon
+    ? ''
+    : isColorIcon
+      ? `<g transform="translate(${iconX} 3)"><rect width="18" height="18" rx="4" fill="#fff"/><g transform="translate(3 3)" style="color:${agent.color};font-size:12px">${icon}</g></g>`
+      : `<g transform="translate(${iconX} 5)" style="color:${textColor};font-size:14px">${icon}</g>`;
   const labelMarkup = visibleLabel
     ? `<text x="${textX}" y="16.5" text-anchor="middle" fill="${textColor}" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="0">${escapedVisibleLabel}</text>`
     : '';

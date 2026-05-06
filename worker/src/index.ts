@@ -4,80 +4,24 @@ import {
   buildPromptContent,
   isBadgeAgentId,
 } from '../../src/agents';
-import { getAgentIconSvg, type AgentIconVariant } from '../../src/icons';
+import { buildAgentBadgeSvg, type AgentBadgeOptions } from '../../src/badge';
 import type { BadgeAgentId, OpenOptions } from '../../src/types';
 
 interface Env {
   DOCS_URL: string;
 }
 
-// ─── Badge-eligible metadata ─────────────────────────────────────────────────
-
 const badgeAgentList = BADGE_AGENT_IDS.join(', ');
 type BadgeAgent = (typeof AGENTS)[BadgeAgentId];
-
-// ─── Badge SVG ────────────────────────────────────────────────────────────────
-
-// Character width approximation for Helvetica Neue 12px
-// Measured averages: uppercase ~8px, lowercase ~6.5px, space ~3px
-function textWidth(text: string): number {
-  let w = 0;
-  for (const ch of text) {
-    if (ch === ' ') w += 3.2;
-    else if (ch >= 'A' && ch <= 'Z') w += 7.1;
-    else if (ch >= '0' && ch <= '9') w += 6.4;
-    else w += 5.9;
-  }
-  return Math.ceil(w);
-}
-
-function buildBadgeSvg(
-  label: string,
-  color: string,
-  textColor: string,
-  icon?: string,
-  showLabel = true,
-  iconColor = textColor,
-): string {
-  const visibleLabel = showLabel || !icon ? label : '';
-  const tw = visibleLabel ? textWidth(visibleLabel) : 0;
-  const iconWidth = icon ? 22 : 0;
-  const textWidthWithPadding = visibleLabel ? tw + 14 : 0;
-  const width = Math.max(24, iconWidth + textWidthWithPadding);
-  const textX = iconWidth + Math.round(textWidthWithPadding / 2);
-  const esc = label.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const visibleEsc = visibleLabel.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const iconX = visibleLabel ? 6 : Math.round((width - 14) / 2);
-  const iconMarkup = icon
-    ? `<g transform="translate(${iconX} 5)" style="color:${iconColor};font-size:14px">${icon}</g>`
-    : '';
-  const labelMarkup = visibleLabel
-    ? `<text x="${textX}" y="16.5" text-anchor="middle" fill="${textColor}" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="0">${visibleEsc}</text>`
-    : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="24" role="img" aria-label="${esc}">
-  <title>${esc}</title>
-  <rect width="${width}" height="24" rx="4" fill="${color}"/>
-  ${iconMarkup}
-  ${labelMarkup}
-</svg>`;
-}
-
-function getDefaultBadgeLabel(agentId: BadgeAgentId, agentName: string): string {
-  if (agentId === 'claude-cli') return 'Open in Claude Code';
-  if (agentId === 'claude-vscode') return 'Open in Claude Code';
-  return `Open in ${agentName}`;
-}
 
 function parseBoolean(value: string | null, defaultValue: boolean): boolean {
   if (value === null) return defaultValue;
   return !['0', 'false', 'no', 'off'].includes(value.toLowerCase());
 }
 
-function parseIconVariant(value: string | null): AgentIconVariant {
+function parseIconVariant(value: string | null): AgentBadgeOptions['iconVariant'] {
   return value === 'color' ? 'color' : 'mono';
 }
-
-// ─── Redirect page HTML ───────────────────────────────────────────────────────
 
 function buildRedirectPage(agent: BadgeAgent, deepLink: string, prompt: string): string {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -120,8 +64,6 @@ function buildRedirectPage(agent: BadgeAgent, deepLink: string, prompt: string):
 </html>`;
 }
 
-// ─── Request handler ──────────────────────────────────────────────────────────
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -146,17 +88,21 @@ export default {
     // GET /badge/{agent}  or  /badge/{agent}.svg
     if (segment === 'badge' && rawAgent && isBadgeAgentId(rawAgent)) {
       const agentId = rawAgent;
-      const agent = AGENTS[agentId];
-      const label = url.searchParams.get('label') ?? getDefaultBadgeLabel(agentId, agent.name);
-      const color = url.searchParams.get('color') ?? agent.color;
-      const textColor = url.searchParams.get('textColor') ?? agent.textColor;
+      const label = url.searchParams.get('label') ?? undefined;
+      const color = url.searchParams.get('color') ?? undefined;
+      const textColor = url.searchParams.get('textColor') ?? undefined;
       const iconParam = url.searchParams.get('icon');
       const showIcon = parseBoolean(url.searchParams.get('showIcon') ?? iconParam, true);
       const showLabel = parseBoolean(url.searchParams.get('showLabel'), true);
       const iconVariant = parseIconVariant(iconParam);
-      const icon = showIcon ? getAgentIconSvg(agentId, iconVariant) : undefined;
-      const iconColor = iconVariant === 'color' ? agent.color : textColor;
-      const svg = buildBadgeSvg(label, color, textColor, icon, showLabel, iconColor);
+      const svg = buildAgentBadgeSvg(agentId, {
+        label,
+        color,
+        textColor,
+        showIcon,
+        showLabel,
+        iconVariant,
+      });
       return new Response(svg, {
         headers: {
           ...cors,

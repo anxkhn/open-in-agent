@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import AgentButton from './AgentButton.vue';
-import { AGENTS, ALL_AGENT_IDS, BADGE_AGENT_IDS, DEFAULT_AGENT_ID, type AgentId } from '../agents';
+import {
+  AGENTS,
+  ALL_AGENT_IDS,
+  BADGE_AGENT_IDS,
+  DEFAULT_AGENT_ID,
+  getDefaultAgentLabel,
+  getDefaultBadgeLabel,
+  type AgentId,
+} from '../agents';
 
 const WORKER = 'https://open-in-agent.anaskhaaan-28.workers.dev';
 
@@ -26,7 +34,25 @@ const badgeShowIcon = ref(true);
 const badgeShowLabel = ref(true);
 const badgeIconVariant = ref<'mono' | 'color'>('mono');
 
-const badgeDisplayLabel = computed(() => badgeLabel.value || `Open in ${embedAgentDef.value.name}`);
+function htmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function markdownAlt(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/]/g, '\\]');
+}
+
+function jsxString(value: string): string {
+  return `{${JSON.stringify(value)}}`;
+}
+
+const badgeDisplayLabel = computed(() => (
+  badgeLabel.value || getDefaultBadgeLabel(embedAgent.value)
+));
 
 const badgeUrl = computed(() => {
   const p = new URLSearchParams();
@@ -39,17 +65,30 @@ const badgeUrl = computed(() => {
   return `${WORKER}/badge/${embedAgent.value}${qs ? `?${qs}` : ''}`;
 });
 
+const badgePreviewUrl = computed(() => {
+  const separator = badgeUrl.value.includes('?') ? '&' : '?';
+  const signature = JSON.stringify({
+    agent: embedAgent.value,
+    label: badgeLabel.value,
+    color: badgeColor.value,
+    showIcon: badgeShowIcon.value,
+    showLabel: badgeShowLabel.value,
+    icon: badgeIconVariant.value,
+  });
+  return `${badgeUrl.value}${separator}__preview=${encodeURIComponent(signature)}`;
+});
+
 const openUrl = computed(() => embedAgentDef.value.buildUrl({
   prompt: prompt.value,
   cwd: cwd.value || undefined,
 }));
 
 const markdownSnippet = computed(() =>
-  `[![${badgeDisplayLabel.value}](${badgeUrl.value})](${openUrl.value})`
+  `[![${markdownAlt(badgeDisplayLabel.value)}](${badgeUrl.value})](${openUrl.value})`
 );
 
 const htmlSnippet = computed(() =>
-  `<a href="${openUrl.value}">\n  <img src="${badgeUrl.value}" alt="${badgeDisplayLabel.value}" />\n</a>`
+  `<a href="${htmlAttr(openUrl.value)}">\n  <img src="${htmlAttr(badgeUrl.value)}" alt="${htmlAttr(badgeDisplayLabel.value)}" />\n</a>`
 );
 
 type ReactMode = 'single' | 'multi';
@@ -62,6 +101,21 @@ const reactShowIcon = ref(true);
 const reactCwd     = ref('');
 const reactPayload = ref('');
 const reactCallback = ref('');
+
+const effectiveReactCwd = computed(() => reactCwd.value || cwd.value || '');
+const parsedReactPayload = computed<Record<string, unknown> | undefined>(() => {
+  const raw = reactPayload.value.trim();
+  if (!raw) return undefined;
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {}
+
+  return undefined;
+});
 
 function toggleReactAgent(id: AgentId) {
   const idx = reactAgents.value.indexOf(id);
@@ -78,20 +132,21 @@ function selectAllReactAgents() {
 
 const reactCode = computed(() => {
   const lines: string[] = ['<OpenInAgent'];
-  lines.push(`  prompt="${prompt.value || 'Your task here'}"`);
+  lines.push(`  prompt=${jsxString(prompt.value || 'Your task here')}`);
   if (reactMode.value === 'single') {
     if (reactAgent.value !== DEFAULT_AGENT_ID) lines.push(`  agent="${reactAgent.value}"`);
   } else {
     lines.push(`  agents={[${reactAgents.value.map(a => `'${a}'`).join(', ')}]}`);
   }
   if (reactTheme.value !== 'colorful') lines.push(`  theme="${reactTheme.value}"`);
-  if (reactLabel.value) lines.push(`  label="${reactLabel.value}"`);
+  if (reactLabel.value) lines.push(`  label=${jsxString(reactLabel.value)}`);
   if (!reactShowIcon.value) lines.push(`  showIcon={false}`);
-  if (reactCwd.value) lines.push(`  cwd="${reactCwd.value}"`);
-  if (reactPayload.value) {
-    try { JSON.parse(reactPayload.value); lines.push(`  payload={${reactPayload.value}}`); } catch {}
+  if (effectiveReactCwd.value) lines.push(`  cwd=${jsxString(effectiveReactCwd.value)}`);
+  if (parsedReactPayload.value) {
+    const payload = JSON.stringify(parsedReactPayload.value, null, 2).replace(/\n/g, '\n  ');
+    lines.push(`  payload={${payload}}`);
   }
-  if (reactCallback.value) lines.push(`  callbackUrl="${reactCallback.value}"`);
+  if (reactCallback.value) lines.push(`  callbackUrl=${jsxString(reactCallback.value)}`);
   lines.push('/>');
   return lines.join('\n');
 });
@@ -105,14 +160,11 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
 
 <template>
   <div class="builder">
-
-    <!-- Tab bar -->
     <div class="tabs">
       <button :class="['tab', { active: tab === 'embed' }]" @click="tab = 'embed'">Badge button</button>
       <button :class="['tab', { active: tab === 'react' }]" @click="tab = 'react'">React component</button>
     </div>
 
-    <!-- Shared: prompt + cwd -->
     <div class="shared-inputs">
       <div class="field">
         <label>Prompt</label>
@@ -124,7 +176,6 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
       </div>
     </div>
 
-    <!-- ── EMBED TAB ── -->
     <template v-if="tab === 'embed'">
       <div class="field">
         <label>Agent</label>
@@ -135,7 +186,7 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
             :style="{ '--agent-color': AGENTS[id].color }"
             @click="embedAgent = id">
             <span class="pill-icon" :style="{ '--agent-color': AGENTS[id].color }" v-html="AGENTS[id].icons.mono" />
-            {{ AGENTS[id].name }}
+            <span class="pill-label">{{ AGENTS[id].name }}</span>
           </button>
         </div>
       </div>
@@ -169,10 +220,11 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
 
       <div class="output-panel" v-if="prompt">
         <div class="preview-row">
-          <img :src="badgeUrl" :alt="badgeDisplayLabel" class="badge-img" />
+          <img :src="badgePreviewUrl" :alt="badgeDisplayLabel" class="badge-img" />
           <a :href="openUrl" target="_blank" rel="noopener" class="test-btn"
             :style="{ '--agent-color': embedAgentDef.color }">
-            Test open
+            <span v-if="badgeShowIcon" class="test-btn-icon" v-html="embedAgentDef.icons.mono" />
+            <span>{{ badgeDisplayLabel }}</span>
           </a>
         </div>
         <div v-for="s in [
@@ -192,7 +244,6 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
       </div>
     </template>
 
-    <!-- ── REACT TAB ── -->
     <template v-if="tab === 'react'">
       <div class="react-grid">
         <div class="react-left">
@@ -235,7 +286,7 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
                 :style="{ '--agent-color': AGENTS[id].color }"
                 @click="reactAgent = id">
                 <span class="pill-icon" :style="{ '--agent-color': AGENTS[id].color }" v-html="AGENTS[id].icons.mono" />
-                {{ AGENTS[id].name }}
+                <span class="pill-label">{{ AGENTS[id].name }}</span>
               </button>
             </div>
             <div v-else class="pill-grid">
@@ -245,7 +296,7 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
                 :style="{ '--agent-color': AGENTS[id].color }"
                 @click="toggleReactAgent(id)">
                 <span class="pill-icon" :style="{ '--agent-color': AGENTS[id].color }" v-html="AGENTS[id].icons.mono" />
-                {{ AGENTS[id].name }}
+                <span class="pill-label">{{ AGENTS[id].name }}</span>
               </button>
             </div>
           </div>
@@ -271,7 +322,6 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
 
         </div>
 
-        <!-- Generated code -->
         <div class="react-right">
           <div class="component-preview">
             <span class="snippet-label">Live preview</span>
@@ -282,7 +332,9 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
                   :prompt="prompt"
                   :theme="reactTheme"
                   :label="reactPreviewLabel"
-                  :cwd="reactCwd || cwd"
+                  :cwd="effectiveReactCwd || undefined"
+                  :payload="parsedReactPayload"
+                  :callback-url="reactCallback || undefined"
                   :show-icon="reactShowIcon"
                 />
               </template>
@@ -292,8 +344,10 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
                     :agent="reactPreviewAgent"
                     :prompt="prompt"
                     :theme="reactTheme"
-                    :label="reactPreviewLabel || `Open in ${AGENTS[reactPreviewAgent].name}`"
-                    :cwd="reactCwd || cwd"
+                    :label="reactPreviewLabel || getDefaultAgentLabel(reactPreviewAgent)"
+                    :cwd="effectiveReactCwd || undefined"
+                    :payload="parsedReactPayload"
+                    :callback-url="reactCallback || undefined"
                     :show-icon="reactShowIcon"
                   />
                   <button class="preview-chevron" aria-label="Choose agent">
@@ -404,7 +458,7 @@ textarea:focus, input:focus {
 
 .pill-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 7px;
 }
 
@@ -413,6 +467,7 @@ textarea:focus, input:focus {
   align-items: center;
   gap: 6px;
   justify-content: flex-start;
+  min-width: 0;
   min-height: 32px;
   padding: 5px 11px;
   border: 1px solid var(--vp-c-divider);
@@ -429,6 +484,13 @@ textarea:focus, input:focus {
     color var(--motion-fast) var(--motion-ease),
     transform var(--motion-fast) var(--motion-ease-out),
     box-shadow var(--motion-fast) var(--motion-ease);
+}
+
+.pill-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -469,7 +531,7 @@ textarea:focus, input:focus {
 
 .badge-options {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(150px, 0.8fr) auto auto minmax(150px, 0.8fr);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
   align-items: end;
 }
@@ -479,10 +541,12 @@ textarea:focus, input:focus {
   border: 1px solid var(--vp-c-divider);
   border-radius: 6px;
   overflow: hidden;
-  width: fit-content;
+  width: 100%;
 }
 
 .seg-opt {
+  flex: 1 1 0;
+  min-height: 34px;
   padding: 6px 14px;
   border: none;
   border-right: 1px solid var(--vp-c-divider);
@@ -491,6 +555,7 @@ textarea:focus, input:focus {
   font-size: 0.82rem;
   font-family: 'Instrument Sans', sans-serif;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
 }
 
@@ -503,7 +568,7 @@ textarea:focus, input:focus {
 
 .control-row {
   display: grid;
-  grid-template-columns: minmax(220px, max-content) minmax(220px, max-content) minmax(120px, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 14px;
   align-items: end;
 }
@@ -538,7 +603,7 @@ textarea:focus, input:focus {
 
 .advanced-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 12px;
 }
 
@@ -552,11 +617,16 @@ textarea:focus, input:focus {
   color: var(--vp-c-text-2);
   cursor: pointer;
   min-height: 38px;
+  min-width: 0;
 }
 
 .compact-check {
   align-self: end;
-  min-height: 34px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
 }
 
 .output-panel {
@@ -583,8 +653,11 @@ textarea:focus, input:focus {
 }
 
 .test-btn {
-  display: inline-block;
-  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 5px 12px;
   border-radius: 6px;
   font-size: 0.82rem;
   font-weight: 600;
@@ -593,6 +666,26 @@ textarea:focus, input:focus {
   background: var(--vp-c-bg);
   text-decoration: none !important;
   transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
+}
+
+.test-btn-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: var(--agent-color);
+  color: #fff;
+  flex-shrink: 0;
+  font-size: 13px;
+  line-height: 0;
+}
+
+.test-btn-icon :deep(svg) {
+  width: 13px;
+  height: 13px;
+  display: block;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -627,6 +720,8 @@ textarea:focus, input:focus {
   min-height: 72px;
   display: flex;
   align-items: center;
+  min-width: 0;
+  overflow: hidden;
   padding: 1rem;
   border: 1px solid var(--vp-c-divider);
   border-radius: 8px;
@@ -637,6 +732,7 @@ textarea:focus, input:focus {
 .multi-preview {
   display: inline-flex;
   align-items: stretch;
+  min-width: 0;
 }
 
 .multi-preview :deep(.agent-btn) {

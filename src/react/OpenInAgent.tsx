@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { AGENTS, DEFAULT_AGENT_ID, buildPromptContent } from '../agents';
+import { AGENTS, DEFAULT_AGENT_ID, buildPromptContent, getDefaultAgentLabel } from '../agents';
 import { getAgentIconSvg } from '../icons';
 import { getButtonStyles } from '../themes';
 import type { AgentId, OpenOptions, Theme } from '../types';
@@ -110,9 +110,7 @@ async function triggerAgent(
     try {
       await navigator.clipboard.writeText(buildPromptContent(options));
       copied = true;
-    } catch {
-      // clipboard access denied
-    }
+    } catch {}
   }
 
   if (typeof window !== 'undefined') {
@@ -151,6 +149,7 @@ function SingleAgentButton({
   const [pressed, setPressed] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
   const def = AGENTS[agentId];
+  const displayLabel = label ?? getDefaultAgentLabel(agentId);
   const styles = getButtonStyles(theme, def.color, def.textColor);
   const iconColor = theme === 'colorful' ? def.color : undefined;
   const interactiveTransform = pressed
@@ -187,10 +186,10 @@ function SingleAgentButton({
       onMouseDown={() => setPressed(true)}
       onMouseUp={() => setPressed(false)}
       onBlur={() => setPressed(false)}
-      aria-label={label ?? `Open in ${def.name}`}
+      aria-label={displayLabel}
     >
       {showIcon && <AgentIcon svgString={getAgentIconSvg(agentId, theme)} color={iconColor} />}
-      <span style={styles.label}>{label ?? `Open in ${def.name}`}</span>
+      <span style={styles.label}>{displayLabel}</span>
     </button>
   );
 }
@@ -342,7 +341,7 @@ export function OpenInAgent({
         agentId={primaryId}
         options={options}
         theme={theme}
-        label={label ?? `Open in ${primaryDef.name}`}
+        label={label ?? getDefaultAgentLabel(primaryId)}
         showIcon={showIcon}
         onOpen={onOpen}
         splitRight

@@ -6,6 +6,8 @@ import {
   DEFAULT_AGENT_IDS,
   PROMPT_CAPABLE_AGENT_IDS,
   buildPromptContent,
+  getDefaultAgentLabel,
+  getDefaultBadgeLabel,
   isBadgeAgentId,
 } from './agents';
 import type { AgentId, BadgeAgentId, OpenOptions } from './types';
@@ -38,9 +40,7 @@ export async function openInAgent(
     try {
       await navigator.clipboard.writeText(buildPromptContent(options));
       copied = true;
-    } catch {
-      // clipboard access denied — proceed without copying
-    }
+    } catch {}
   }
 
   if (typeof window !== 'undefined') {
@@ -69,8 +69,8 @@ export function buildCursorFileUrl(
   line?: number,
   column?: number,
 ): string {
-  if (line !== undefined && column !== undefined) {
-    return `cursor://file/${absolutePath}:${line}:${column}`;
+  if (line !== undefined) {
+    return `cursor://file/${absolutePath}:${line}${column !== undefined ? `:${column}` : ''}`;
   }
   const sep = absolutePath.endsWith('/') ? '' : '/';
   return `cursor://file/${absolutePath}${sep}`;
@@ -88,8 +88,8 @@ export function buildVSCodeFileUrl(
   column?: number,
   scheme: 'vscode' | 'vscode-insiders' = 'vscode',
 ): string {
-  if (line !== undefined && column !== undefined) {
-    return `${scheme}://file/${absolutePath}:${line}:${column}`;
+  if (line !== undefined) {
+    return `${scheme}://file/${absolutePath}:${line}${column !== undefined ? `:${column}` : ''}`;
   }
   const sep = absolutePath.endsWith('/') ? '' : '/';
   return `${scheme}://file/${absolutePath}${sep}`;
@@ -109,6 +109,8 @@ export {
   DEFAULT_AGENT_ID,
   DEFAULT_AGENT_IDS,
   PROMPT_CAPABLE_AGENT_IDS,
+  getDefaultAgentLabel,
+  getDefaultBadgeLabel,
   isBadgeAgentId,
 };
 export type { AgentId, BadgeAgentId, OpenOptions };

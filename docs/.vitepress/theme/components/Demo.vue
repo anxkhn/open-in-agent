@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import AgentButton from './AgentButton.vue';
-import { AGENTS, ALL_AGENT_IDS, DEFAULT_AGENT_IDS, type AgentId } from '../agents';
+import {
+  AGENTS,
+  ALL_AGENT_IDS,
+  DEFAULT_AGENT_IDS,
+  buildPromptContent,
+  getDefaultAgentLabel,
+  type AgentId,
+} from '../agents';
 
 type Theme = 'colorful' | 'mono' | 'inherit';
 
@@ -14,6 +21,7 @@ function onOpen(agent: AgentId, url: string, copied: boolean) {
 
 const splitOpen = ref(false);
 const splitAgents: AgentId[] = ['claude-cli', 'claude-vscode', 'cursor', 'codex', 'windsurf', 'jetbrains', 'bolt'];
+const allAgentPrompt = 'Hello from open-in-agent';
 
 function openSplit(agent: AgentId) {
   splitOpen.value = false;
@@ -22,12 +30,27 @@ function openSplit(agent: AgentId) {
   if (AGENTS[agent].isWebUrl) window.open(url, '_blank', 'noopener');
   else window.location.href = url;
 }
+
+async function openAgentTile(agent: AgentId) {
+  const options = { prompt: allAgentPrompt };
+  const url = AGENTS[agent].buildUrl(options);
+  let copied = false;
+
+  if (!AGENTS[agent].supportsPrompt && navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(buildPromptContent(options));
+      copied = true;
+    } catch {}
+  }
+
+  onOpen(agent, url, copied);
+  if (AGENTS[agent].isWebUrl) window.open(url, '_blank', 'noopener');
+  else window.location.href = url;
+}
 </script>
 
 <template>
   <div class="demo-wrap">
-
-    <!-- Controls -->
     <div class="controls">
       <span class="controls-label">Theme</span>
       <div class="theme-switcher">
@@ -38,7 +61,6 @@ function openSplit(agent: AgentId) {
       <div v-if="lastOpened" class="last-opened">Opened: {{ lastOpened }}</div>
     </div>
 
-    <!-- 1. Single agent -->
     <section class="demo-section">
       <h3>Single agent</h3>
       <div class="row">
@@ -51,7 +73,6 @@ function openSplit(agent: AgentId) {
       <div class="url-preview">{{ AGENTS['claude-cli'].buildUrl({ prompt: 'Install and configure PostgreSQL on this machine' }) }}</div>
     </section>
 
-    <!-- 2. Split button -->
     <section class="demo-section">
       <h3>Multi-agent split button</h3>
       <div class="row">
@@ -81,7 +102,6 @@ function openSplit(agent: AgentId) {
       <p class="note">Left button opens the first agent directly. Chevron opens the picker.</p>
     </section>
 
-    <!-- 3. Default set -->
     <section class="demo-section">
       <h3>Default agent set</h3>
       <div class="row">
@@ -95,7 +115,6 @@ function openSplit(agent: AgentId) {
       <p class="note">The built-in recommended picker starts with Claude Code, then offers Claude Code for VS Code, Claude, Cursor, Codex, Windsurf, and Bolt.new.</p>
     </section>
 
-    <!-- 4. Themes side-by-side -->
     <section class="demo-section">
       <h3>Themes</h3>
       <div class="themes-grid">
@@ -106,7 +125,6 @@ function openSplit(agent: AgentId) {
       </div>
     </section>
 
-    <!-- 5. Custom labels -->
     <section class="demo-section">
       <h3>Custom labels</h3>
       <div class="row">
@@ -116,7 +134,6 @@ function openSplit(agent: AgentId) {
       </div>
     </section>
 
-    <!-- 6. OS-aware install -->
     <section class="demo-section">
       <h3>OS-aware install</h3>
       <div class="row">
@@ -126,25 +143,32 @@ function openSplit(agent: AgentId) {
       </div>
     </section>
 
-    <!-- 7. All agents -->
     <section class="demo-section">
       <h3>All 17 agents</h3>
       <div class="all-agents-grid">
         <div v-for="id in ALL_AGENT_IDS" :key="id" class="agent-tile">
-          <AgentButton :agent="id" prompt="Hello from open-in-agent" :theme="theme" @open="onOpen" />
-          <div class="agent-tile-scheme">{{ AGENTS[id].scheme }}</div>
-          <div class="agent-tile-cap" :class="{
-            prompt: AGENTS[id].supportsPrompt && !AGENTS[id].isDraft,
-            clipboard: !AGENTS[id].supportsPrompt,
-            draft: AGENTS[id].isDraft
-          }">
-            {{ AGENTS[id].isDraft ? 'draft' : AGENTS[id].supportsPrompt ? 'prompt URL' : 'clipboard' }}
+          <button
+            class="agent-tile-main"
+            :style="{ '--agent-color': AGENTS[id].color, '--agent-ink': AGENTS[id].textColor }"
+            @click="openAgentTile(id)"
+          >
+            <span class="agent-tile-logo" v-html="AGENTS[id].icons.mono" />
+            <span class="agent-tile-title">{{ getDefaultAgentLabel(id) }}</span>
+          </button>
+          <div class="agent-tile-meta">
+            <code class="agent-tile-scheme" :title="AGENTS[id].scheme">{{ AGENTS[id].scheme }}</code>
+            <span class="agent-tile-cap" :class="{
+              prompt: AGENTS[id].supportsPrompt && !AGENTS[id].isDraft,
+              clipboard: !AGENTS[id].supportsPrompt,
+              draft: AGENTS[id].isDraft
+            }">
+              {{ AGENTS[id].isDraft ? 'draft' : AGENTS[id].supportsPrompt ? 'prompt URL' : 'clipboard' }}
+            </span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 8. URL helpers -->
     <section class="demo-section">
       <h3>URL builder helpers</h3>
       <div class="url-table">
@@ -153,7 +177,7 @@ function openSplit(agent: AgentId) {
           { label: 'cursor folder', url: `cursor://file//Users/me/project/` },
           { label: 'vscode file', url: `vscode://file//Users/me/project/` },
           { label: 'codex thread', url: `codex://threads/019c871c-b1f9-7f60-9c4f-87ed09f13592` },
-          { label: 'agent:// draft', url: `agent://localhost/task?prompt=Run+the+test+suite` },
+          { label: 'agent:// draft', url: `agent://localhost/task` },
         ]" :key="row.label" class="url-row">
           <span class="url-label">{{ row.label }}</span>
           <code class="url-val">{{ row.url }}</code>
@@ -171,7 +195,6 @@ function openSplit(agent: AgentId) {
   padding: 0 0 64px;
 }
 
-/* Controls */
 .controls {
   display: flex;
   align-items: center;
@@ -225,7 +248,6 @@ function openSplit(agent: AgentId) {
   margin-left: auto;
 }
 
-/* Sections */
 .demo-section {
   margin-bottom: 40px;
   padding-bottom: 40px;
@@ -268,7 +290,6 @@ function openSplit(agent: AgentId) {
   word-break: break-all;
 }
 
-/* Themes grid */
 .themes-grid {
   display: flex;
   flex-direction: column;
@@ -289,7 +310,6 @@ function openSplit(agent: AgentId) {
   flex-shrink: 0;
 }
 
-/* Split button */
 .split-btn-wrap {
   position: relative;
   display: inline-flex;
@@ -379,21 +399,21 @@ function openSplit(agent: AgentId) {
   display: block;
 }
 
-/* All agents grid */
 .all-agents-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
 }
 
 .agent-tile {
-  padding: 12px;
+  min-width: 0;
+  padding: 10px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 8px;
   background: var(--vp-c-bg-elv);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   transition: border-color var(--motion-ui) var(--motion-ease), box-shadow var(--motion-ui) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
 }
 
@@ -405,10 +425,71 @@ function openSplit(agent: AgentId) {
   }
 }
 
+.agent-tile-main {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 40px;
+  padding: 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vp-c-text-1);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
+}
+
+.agent-tile-main:hover { background: var(--vp-c-bg-soft); }
+.agent-tile-main:active { transform: scale(0.97); }
+
+.agent-tile-logo {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--agent-color);
+  color: var(--agent-ink);
+  font-size: 15px;
+  line-height: 0;
+}
+
+.agent-tile-logo :deep(svg) {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.agent-tile-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--vp-c-text-1);
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-tile-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .agent-tile-scheme {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.7rem;
   color: var(--vp-c-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .agent-tile-cap {
@@ -418,6 +499,7 @@ function openSplit(agent: AgentId) {
   border-radius: 9999px;
   display: inline-block;
   width: fit-content;
+  white-space: nowrap;
 }
 
 .agent-tile-cap.prompt    { background: rgba(21,128,61,0.12); color: #16a34a; }
@@ -428,7 +510,6 @@ function openSplit(agent: AgentId) {
 .dark .agent-tile-cap.clipboard { background: rgba(156,163,175,0.1); color: var(--vp-c-text-3); }
 .dark .agent-tile-cap.draft     { background: rgba(251,191,36,0.12); color: #fbbf24; }
 
-/* URL helpers */
 .url-table {
   display: flex;
   flex-direction: column;
@@ -474,6 +555,7 @@ function openSplit(agent: AgentId) {
   .theme-opt,
   .split-chevron,
   .split-item,
+  .agent-tile-main,
   .agent-tile {
     transition: none;
   }
@@ -485,13 +567,14 @@ function openSplit(agent: AgentId) {
   .theme-opt:active,
   .split-chevron:active,
   .split-item:hover,
+  .agent-tile-main:active,
   .agent-tile:hover {
     transform: none;
   }
 }
 
 @media (max-width: 640px) {
-  .all-agents-grid { grid-template-columns: 1fr 1fr; }
+  .all-agents-grid { grid-template-columns: 1fr; }
   .url-label { width: auto; }
 }
 </style>

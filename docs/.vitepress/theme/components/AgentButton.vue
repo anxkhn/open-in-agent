@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { AGENTS, type AgentId } from '../agents';
+import { AGENTS, buildPromptContent, getDefaultAgentLabel, type AgentId } from '../agents';
 
 const props = withDefaults(defineProps<{
   agent: AgentId;
@@ -8,14 +8,22 @@ const props = withDefaults(defineProps<{
   theme?: 'colorful' | 'mono' | 'inherit';
   label?: string;
   cwd?: string;
+  payload?: Record<string, unknown>;
+  callbackUrl?: string;
   showIcon?: boolean;
 }>(), { theme: 'colorful', showIcon: true });
 
 const emit = defineEmits<{ open: [agent: AgentId, url: string, copied: boolean] }>();
 
 const def = computed(() => AGENTS[props.agent]);
-const displayLabel = computed(() => props.label || `Open in ${def.value.name}`);
-const url = computed(() => def.value.buildUrl({ prompt: props.prompt, cwd: props.cwd }));
+const displayLabel = computed(() => props.label || getDefaultAgentLabel(props.agent));
+const openOptions = computed(() => ({
+  prompt: props.prompt,
+  cwd: props.cwd,
+  payload: props.payload,
+  callbackUrl: props.callbackUrl,
+}));
+const url = computed(() => def.value.buildUrl(openOptions.value));
 const iconSvg = computed(() => (
   props.theme === 'colorful' ? def.value.icons.color : def.value.icons.mono
 ));
@@ -24,7 +32,7 @@ const justCopied = ref(false);
 async function handleClick() {
   let copied = false;
   if (!def.value.supportsPrompt && props.prompt) {
-    try { await navigator.clipboard.writeText(props.prompt); copied = true; } catch {}
+    try { await navigator.clipboard.writeText(buildPromptContent(openOptions.value)); copied = true; } catch {}
   }
   if (def.value.isWebUrl) {
     window.open(url.value, '_blank', 'noopener');

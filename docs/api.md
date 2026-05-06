@@ -227,6 +227,8 @@ import {
   DEFAULT_AGENT_ID,
   DEFAULT_AGENT_IDS,
   PROMPT_CAPABLE_AGENT_IDS,
+  getDefaultAgentLabel,
+  getDefaultBadgeLabel,
 } from 'open-in-agent';
 ```
 
@@ -238,6 +240,8 @@ import {
 | `BADGE_AGENT_IDS` | `BadgeAgentId[]` | Agents available through hosted/static badge mode |
 | `DEFAULT_AGENT_ID` | `BadgeAgentId` | Default component target: `claude-cli` |
 | `DEFAULT_AGENT_IDS` | `AgentId[]` | Recommended picker set (claude-cli, claude-vscode, claude, cursor, codex, windsurf, bolt) |
+| `getDefaultAgentLabel` | `(agent: AgentId) => string` | Built-in button label, including Claude Code-specific labels |
+| `getDefaultBadgeLabel` | `(agent: BadgeAgentId) => string` | Built-in hosted/static badge label |
 
 ## `getAgent(id)`
 

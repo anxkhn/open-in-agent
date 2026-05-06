@@ -18,11 +18,6 @@ function buildPromptText(options: OpenOptions): string {
   return text;
 }
 
-/** URL-encodes the full prompt text. */
-function enc(options: OpenOptions): string {
-  return encodeURIComponent(buildPromptText(options));
-}
-
 // ─── Agent definitions ────────────────────────────────────────────────────────
 
 export const AGENTS: Record<AgentId, AgentDefinition> = {
@@ -326,10 +321,9 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
   opencode: {
     id: 'opencode',
     name: 'OpenCode',
-    scheme: 'opencode://new',
+    scheme: 'opencode://',
     installUrl: 'https://opencode.ai',
-    buildUrl: (options) =>
-      `opencode://new?prompt=${enc(options)}`,
+    buildUrl: (_options) => `opencode://`,
     supportsPromptUrl: false,
     color: '#6B4FBB',
     textColor: '#ffffff',
@@ -348,11 +342,8 @@ export const AGENTS: Record<AgentId, AgentDefinition> = {
     name: 'Agent (IETF Draft)',
     scheme: 'agent://localhost/task',
     installUrl: 'https://datatracker.ietf.org/doc/draft-narvaneni-agent-uri/',
-    buildUrl: (options) => {
-      const params = new URLSearchParams({ prompt: buildPromptText(options) });
-      return `agent://localhost/task?${params.toString()}`;
-    },
-    supportsPromptUrl: true,
+    buildUrl: (_options) => `agent://localhost/task`,
+    supportsPromptUrl: false,
     isDraft: true,
     color: '#475569',
     textColor: '#ffffff',
@@ -428,6 +419,16 @@ export function getAgent(id: AgentId): AgentDefinition {
 
 export function buildPromptContent(options: OpenOptions): string {
   return buildPromptText(options);
+}
+
+export function getDefaultAgentLabel(agentId: AgentId): string {
+  if (agentId === 'claude-cli') return 'Open in Claude Code';
+  if (agentId === 'claude-vscode') return 'Open in Claude Code for VS Code';
+  return `Open in ${AGENTS[agentId].name}`;
+}
+
+export function getDefaultBadgeLabel(agentId: BadgeAgentId): string {
+  return getDefaultAgentLabel(agentId);
 }
 
 export function isBadgeAgentId(id: string): id is BadgeAgentId {

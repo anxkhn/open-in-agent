@@ -174,7 +174,7 @@ These agents open but don't accept a prompt via URL. The prompt is copied to cli
     </div>
     <div>
       <div class="agent-name">VS Code Insiders</div>
-      <span class="agent-scheme">vscode-insiders://</span>
+      <span class="agent-scheme">vscode-insiders://file</span>
     </div>
   </div>
   <span class="agent-badge clipboard">Clipboard</span>
@@ -189,7 +189,7 @@ These agents open but don't accept a prompt via URL. The prompt is copied to cli
     </div>
     <div>
       <div class="agent-name">Zed</div>
-      <span class="agent-scheme">zed://</span>
+      <span class="agent-scheme">zed://settings</span>
     </div>
   </div>
   <span class="agent-badge clipboard">Clipboard</span>
@@ -204,7 +204,7 @@ These agents open but don't accept a prompt via URL. The prompt is copied to cli
     </div>
     <div>
       <div class="agent-name">Warp</div>
-      <span class="agent-scheme">warp://</span>
+      <span class="agent-scheme">warp://action/new_window</span>
     </div>
   </div>
   <span class="agent-badge clipboard">Clipboard</span>
@@ -234,7 +234,7 @@ These agents open but don't accept a prompt via URL. The prompt is copied to cli
     </div>
     <div>
       <div class="agent-name">Kiro</div>
-      <span class="agent-scheme">kiro://</span>
+      <span class="agent-scheme">kiro://file</span>
     </div>
   </div>
   <span class="agent-badge clipboard">Clipboard</span>
@@ -270,7 +270,7 @@ These agents open but don't accept a prompt via URL. The prompt is copied to cli
     </div>
     <div>
       <div class="agent-name">Agent (IETF Draft)</div>
-      <span class="agent-scheme">agent://</span>
+      <span class="agent-scheme">agent://localhost/task</span>
     </div>
   </div>
   <span class="agent-badge draft">Draft</span>

@@ -212,8 +212,8 @@ const url = buildAgentUrl('cursor', {
 | Warp | `warp` | No — clipboard | `warp://action/new_window?path=` |
 | LM Studio | `lmstudio` | No — clipboard | `lmstudio://` |
 | AWS Kiro | `kiro` | No — clipboard | `kiro://file/` |
-| OpenCode | `opencode` | No — clipboard | `opencode://new?prompt=` |
-| Agent (IETF Draft) | `agent` | Draft ‡ | `agent://localhost/task?prompt=` |
+| OpenCode | `opencode` | No — clipboard | `opencode://` |
+| Agent (IETF Draft) | `agent` | Draft / clipboard ‡ | `agent://localhost/task` |
 
 **Notes:**
 - All agents require the app to be installed locally (except `bolt` which opens a web tab).
@@ -308,6 +308,8 @@ import {
   DEFAULT_AGENT_ID,
   DEFAULT_AGENT_IDS,
   PROMPT_CAPABLE_AGENT_IDS,
+  getDefaultAgentLabel,
+  getDefaultBadgeLabel,
 } from 'open-in-agent/core';
 ```
 
@@ -322,6 +324,8 @@ import {
 | `DEFAULT_AGENT_IDS` | Recommended set for opt-in multi-agent pickers |
 | `PROMPT_CAPABLE_AGENT_IDS` | Agents confirmed to pass the prompt via URL |
 | `BADGE_AGENT_IDS` | Agents supported by static badge SVGs |
+| `getDefaultAgentLabel(agent)` | Returns the built-in button label, including Claude Code-specific names |
+| `getDefaultBadgeLabel(agent)` | Returns the built-in static badge label |
 
 ### `AgentDefinition` shape
 
@@ -355,7 +359,7 @@ The draft proposes a layered URI framework for addressing network-accessible AI 
 agent:[+<protocol>]://<authority>/<path>[?<query>][#<fragment>]
 ```
 
-This package builds URLs in the form `agent://localhost/task?prompt=<encoded>` as a reasonable local-agent interpretation. The exact path and parameters will be determined by whatever tools eventually adopt the standard. When implementations appear, this package will be updated to match.
+This package currently builds `agent://localhost/task` and treats it as clipboard fallback because no tools implement the draft prompt transport yet. The exact path and parameters will be determined by whatever tools eventually adopt the standard. When implementations appear, this package will be updated to match.
 
 The `isDraft: true` flag on the definition lets you detect this agent in your own UI if you want to render a "coming soon" badge or tooltip:
 

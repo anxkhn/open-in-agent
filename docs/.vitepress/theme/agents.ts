@@ -5,6 +5,9 @@ import {
   DEFAULT_AGENT_ID,
   DEFAULT_AGENT_IDS,
   PROMPT_CAPABLE_AGENT_IDS,
+  buildPromptContent,
+  getDefaultAgentLabel,
+  getDefaultBadgeLabel,
 } from '../../../src/agents';
 import type { AgentDefinition, AgentId } from '../../../src/types';
 
@@ -30,6 +33,9 @@ export {
   DEFAULT_AGENT_ID,
   DEFAULT_AGENT_IDS,
   PROMPT_CAPABLE_AGENT_IDS,
+  buildPromptContent,
+  getDefaultAgentLabel,
+  getDefaultBadgeLabel,
 };
 
 export const PROMPT_CAPABLE_IDS = PROMPT_CAPABLE_AGENT_IDS.filter(

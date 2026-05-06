@@ -82,8 +82,6 @@ const url = buildAgentUrl('claude-cli', {
 
 <template>
   <div class="home-wrap">
-
-    <!-- Hero -->
     <section class="hero">
       <div class="hero-glow" aria-hidden="true" />
       <div class="inner">
@@ -102,7 +100,6 @@ const url = buildAgentUrl('claude-cli', {
         </div>
       </div>
 
-      <!-- Agent strip -->
       <div class="agent-strip-wrap">
         <div class="agent-strip">
           <span
@@ -115,7 +112,6 @@ const url = buildAgentUrl('claude-cli', {
       </div>
     </section>
 
-    <!-- Code + description -->
     <section class="code-section">
       <div class="inner split">
         <div class="code-desc">
@@ -147,7 +143,6 @@ const url = buildAgentUrl('claude-cli', {
       </div>
     </section>
 
-    <!-- Install -->
     <section class="install-section">
       <div class="inner">
         <div class="section-eyebrow">Install</div>
@@ -163,7 +158,6 @@ const url = buildAgentUrl('claude-cli', {
       </div>
     </section>
 
-    <!-- Features -->
     <section class="features-section">
       <div class="inner">
         <div class="section-eyebrow">Features</div>
@@ -177,7 +171,6 @@ const url = buildAgentUrl('claude-cli', {
       </div>
     </section>
 
-    <!-- Embed anywhere -->
     <section class="embed-section">
       <div class="inner">
         <div class="section-eyebrow">Hosted service</div>
