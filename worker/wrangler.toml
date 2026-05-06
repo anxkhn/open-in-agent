@@ -1,0 +1,6 @@
+name = "open-in-agent"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+[vars]
+DOCS_URL = "https://open-in-agent.dev"
