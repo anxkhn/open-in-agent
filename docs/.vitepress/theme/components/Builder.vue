@@ -72,6 +72,10 @@ function toggleReactAgent(id: AgentId) {
   }
 }
 
+function selectAllReactAgents() {
+  reactAgents.value = [...ALL_AGENT_IDS];
+}
+
 const reactCode = computed(() => {
   const lines: string[] = ['<OpenInAgent'];
   lines.push(`  prompt="${prompt.value || 'Your task here'}"`);
@@ -130,7 +134,7 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
             :class="{ active: embedAgent === id }"
             :style="{ '--agent-color': AGENTS[id].color }"
             @click="embedAgent = id">
-            <span class="pill-icon" v-html="AGENTS[id].icons.color" />
+            <span class="pill-icon" :style="{ '--agent-color': AGENTS[id].color }" v-html="AGENTS[id].icons.mono" />
             {{ AGENTS[id].name }}
           </button>
         </div>
@@ -193,25 +197,44 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
       <div class="react-grid">
         <div class="react-left">
 
-          <!-- Mode -->
-          <div class="field">
-            <label>Mode</label>
-            <div class="seg">
-              <button :class="['seg-opt', { active: reactMode === 'single' }]" @click="reactMode = 'single'">Single agent</button>
-              <button :class="['seg-opt', { active: reactMode === 'multi'  }]" @click="reactMode = 'multi'">Multi-agent</button>
+          <div class="control-row">
+            <div class="field">
+              <label>Mode</label>
+              <div class="seg">
+                <button :class="['seg-opt', { active: reactMode === 'single' }]" @click="reactMode = 'single'">Single agent</button>
+                <button :class="['seg-opt', { active: reactMode === 'multi'  }]" @click="reactMode = 'multi'">Multi-agent</button>
+              </div>
             </div>
+
+            <div class="field">
+              <label>Theme</label>
+              <div class="seg">
+                <button v-for="t in ['colorful','mono','inherit']" :key="t"
+                  :class="['seg-opt', { active: reactTheme === t }]"
+                  @click="reactTheme = t as any">{{ t }}</button>
+              </div>
+            </div>
+
+            <label class="checkbox-row compact-check">
+              <input type="checkbox" v-model="reactShowIcon" />
+              Show logo
+            </label>
           </div>
 
-          <!-- Agent(s) -->
-          <div class="field">
-            <label>{{ reactMode === 'single' ? 'Agent' : 'Agents' }}</label>
+          <div class="field agent-picker">
+            <div class="field-header">
+              <label>{{ reactMode === 'single' ? 'Agent' : 'Agents' }}</label>
+              <button v-if="reactMode === 'multi'" class="mini-action" @click="selectAllReactAgents">
+                Add all agents
+              </button>
+            </div>
             <div v-if="reactMode === 'single'" class="pill-grid">
               <button v-for="id in ALL_AGENT_IDS" :key="id"
                 class="pill"
                 :class="{ active: reactAgent === id }"
                 :style="{ '--agent-color': AGENTS[id].color }"
                 @click="reactAgent = id">
-                <span class="pill-icon" v-html="AGENTS[id].icons.color" />
+                <span class="pill-icon" :style="{ '--agent-color': AGENTS[id].color }" v-html="AGENTS[id].icons.mono" />
                 {{ AGENTS[id].name }}
               </button>
             </div>
@@ -221,35 +244,21 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
                 :class="{ active: reactAgents.includes(id) }"
                 :style="{ '--agent-color': AGENTS[id].color }"
                 @click="toggleReactAgent(id)">
-                <span class="pill-icon" v-html="AGENTS[id].icons.color" />
+                <span class="pill-icon" :style="{ '--agent-color': AGENTS[id].color }" v-html="AGENTS[id].icons.mono" />
                 {{ AGENTS[id].name }}
               </button>
             </div>
           </div>
 
-          <!-- Theme -->
-          <div class="field">
-            <label>Theme</label>
-            <div class="seg">
-              <button v-for="t in ['colorful','mono','inherit']" :key="t"
-                :class="['seg-opt', { active: reactTheme === t }]"
-                @click="reactTheme = t as any">{{ t }}</button>
-            </div>
-          </div>
-
-          <!-- Options -->
-          <div class="options-row">
+          <div class="advanced-grid">
             <div class="field field-sm">
               <label>Label override</label>
-              <input v-model="reactLabel" placeholder='Open in …' />
+              <input v-model="reactLabel" placeholder="Open in Claude Code" />
             </div>
             <div class="field field-sm">
               <label>CWD</label>
               <input v-model="reactCwd" placeholder="/path/to/project" />
             </div>
-          </div>
-
-          <div class="options-row">
             <div class="field field-sm">
               <label>Callback URL</label>
               <input v-model="reactCallback" placeholder="https://…/api/results" />
@@ -259,11 +268,6 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
               <input v-model="reactPayload" placeholder='{"file":"…","line":42}' />
             </div>
           </div>
-
-          <label class="checkbox-row">
-            <input type="checkbox" v-model="reactShowIcon" />
-            Show icon
-          </label>
 
         </div>
 
@@ -358,7 +362,7 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
 .shared-inputs, .react-left {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.1rem;
 }
 
 .field {
@@ -397,15 +401,16 @@ textarea:focus, input:focus {
 }
 
 .pill-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 7px;
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  justify-content: flex-start;
   min-height: 32px;
   padding: 5px 11px;
   border: 1px solid var(--vp-c-divider);
@@ -432,19 +437,21 @@ textarea:focus, input:focus {
 
 .pill-icon {
   display: inline-flex;
-  width: 15px;
-  height: 15px;
+  width: 20px;
+  height: 20px;
   align-items: center;
   justify-content: center;
-  color: var(--agent-color);
+  border-radius: 5px;
+  background: var(--agent-color);
+  color: #fff;
   flex-shrink: 0;
-  font-size: 15px;
+  font-size: 13px;
   line-height: 0;
 }
 
 .pill-icon :deep(svg) {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   display: block;
 }
 
@@ -482,10 +489,44 @@ textarea:focus, input:focus {
   color: var(--vp-c-bg);
 }
 
-.options-row {
+.control-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: minmax(220px, max-content) minmax(220px, max-content) minmax(120px, 1fr);
+  gap: 14px;
+  align-items: end;
+}
+
+.field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mini-action {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 0.76rem;
+  font-weight: 500;
+  font-family: 'Instrument Sans', sans-serif;
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.mini-action:hover {
+  background: var(--vp-c-bg-soft);
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.advanced-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .field-sm input { font-size: 0.82rem; }
@@ -498,6 +539,11 @@ textarea:focus, input:focus {
   color: var(--vp-c-text-2);
   cursor: pointer;
   min-height: 38px;
+}
+
+.compact-check {
+  align-self: end;
+  min-height: 34px;
 }
 
 .output-panel {
@@ -518,7 +564,7 @@ textarea:focus, input:focus {
 }
 
 .badge-img {
-  height: 28px;
+  height: 24px;
   border-radius: 4px;
 }
 
@@ -665,7 +711,7 @@ pre code {
 
 @media (max-width: 700px) {
   .react-grid { grid-template-columns: 1fr; }
-  .options-row { grid-template-columns: 1fr; }
+  .control-row, .advanced-grid { grid-template-columns: 1fr; }
   .badge-options { grid-template-columns: 1fr; }
 }
 </style>

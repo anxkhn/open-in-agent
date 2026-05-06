@@ -51,19 +51,24 @@ function AgentIcon({
   svgString,
   size = 18,
   color,
+  backgroundColor,
 }: {
   svgString: string;
   size?: number;
   color?: string;
+  backgroundColor?: string;
 }) {
+  const boxSize = backgroundColor ? size + 8 : size;
   return (
     <span
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: size,
-        height: size,
+        width: boxSize,
+        height: boxSize,
+        borderRadius: backgroundColor ? 5 : undefined,
+        backgroundColor,
         flexShrink: 0,
         fontSize: size,
         lineHeight: 0,
@@ -189,9 +194,10 @@ function AgentDropdown({
             onMouseLeave={() => setHoveredId(null)}
           >
             <AgentIcon
-              svgString={getAgentIconSvg(id, theme)}
-              size={16}
-              color={theme === 'colorful' ? def.color : undefined}
+              svgString={getAgentIconSvg(id, theme === 'colorful' ? 'mono' : theme)}
+              size={14}
+              color={theme === 'colorful' ? '#fff' : undefined}
+              backgroundColor={theme === 'colorful' ? def.color : undefined}
             />
             <span style={{ flex: 1, textAlign: 'left' }}>{def.name}</span>
             {def.isWebUrl && (

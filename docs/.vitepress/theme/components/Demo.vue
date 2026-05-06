@@ -72,7 +72,7 @@ function openSplit(agent: AgentId) {
             <button v-for="id in splitAgents" :key="id"
               class="split-item"
               @click="openSplit(id)">
-              <span class="split-logo" :style="{ color: AGENTS[id].color }" v-html="AGENTS[id].icons.color" />
+              <span class="split-logo" :style="{ background: AGENTS[id].color }" v-html="AGENTS[id].icons.mono" />
               {{ AGENTS[id].name }}
             </button>
           </div>
@@ -351,19 +351,21 @@ function openSplit(agent: AgentId) {
 .split-item:hover { background: var(--vp-c-bg-soft); }
 
 .split-logo {
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border-radius: 5px;
+  color: #fff;
   flex-shrink: 0;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 0;
 }
 
 .split-logo :deep(svg) {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   display: block;
 }
 

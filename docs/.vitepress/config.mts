@@ -22,6 +22,7 @@ export default defineConfig({
     nav: [
       { text: 'Guide', link: '/guide' },
       { text: 'Agents', link: '/agents' },
+      { text: 'Compare', link: '/comparison' },
       { text: 'API', link: '/api' },
       { text: 'Demo', link: '/demo' },
       { text: 'Help', link: '/help' },
@@ -45,6 +46,7 @@ export default defineConfig({
         items: [
           { text: 'React component', link: '/guide#react-component' },
           { text: 'Vanilla JS', link: '/guide#vanilla-js' },
+          { text: 'Component vs badges', link: '/comparison' },
           { text: 'Themes', link: '/guide#themes' },
           { text: 'Use cases', link: '/guide#use-cases' },
         ],
@@ -53,6 +55,7 @@ export default defineConfig({
         text: 'Reference',
         items: [
           { text: 'All agents', link: '/agents' },
+          { text: 'Comparison', link: '/comparison' },
           { text: 'API reference', link: '/api' },
           { text: 'Demo', link: '/demo' },
           { text: 'Help / builder', link: '/help' },

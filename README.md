@@ -1,8 +1,8 @@
 # open-in-agent
 
-A React button component (and vanilla JS utility) that opens any task directly in an AI coding agent via deep links.
+An npm component library, vanilla JS utility, and hosted badge service for opening tasks directly in AI coding agents via deep links.
 
-Drop it into your docs, dashboard, or app and let users click to start a task in Claude Code, Cursor, Codex, Windsurf, JetBrains, Bolt.new, and more.
+Use the React/Next component when you want the full product surface: all agents, multi-agent pickers, payloads, callback instructions, working-directory hints, and clipboard fallback. Use hosted badges when you need a compact README/static HTML button that links directly into prompt-capable agents.
 
 ```tsx
 <OpenInAgent
@@ -20,6 +20,21 @@ cd demo && pnpm install && pnpm dev
 ```
 
 Covers both integration modes: the full React/Next component with all 17 agents and clipboard fallback, plus the smaller static badge flow for prompt-link agents.
+
+## Component vs badge
+
+| Capability | React / npm component | Static badge |
+|------------|------------------------|--------------|
+| Supported agents | All 17 | Prompt-link agents only |
+| Default target | Claude Code | Claude Code |
+| Multi-agent picker | Yes | No |
+| Clipboard fallback | Yes | No |
+| Payload JSON + callback URL | Yes | No |
+| Show/hide logo and custom label | Yes | Yes |
+| Theme inheritance | Yes | No |
+| Custom badge color | Via CSS/theme | Yes |
+
+See the full comparison in the docs at `/comparison`.
 
 ## Embed anywhere (no install)
 

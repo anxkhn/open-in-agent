@@ -2,7 +2,7 @@
 
 ## What is open-in-agent?
 
-`open-in-agent` is a small React component (and vanilla JS utility) that lets users open a task directly in an AI coding agent by clicking a button. The prompt is pre-filled — the user just presses Enter to start.
+`open-in-agent` has two integration modes. The npm package gives React/Next and vanilla JS apps a full-featured button with agent pickers, payloads, callbacks, working-directory hints, and clipboard fallback for agents that cannot accept prompts through deep links. The hosted badge mode gives READMEs, docs, and static HTML a small SVG button that links directly into prompt-capable agents.
 
 ```tsx
 <OpenInAgent
@@ -12,7 +12,7 @@
 />
 ```
 
-It works by constructing an OS deep link (`claude-cli://open?q=…`, `cursor://anysphere.cursor-deeplink/prompt?text=…`, etc.) and triggering `window.location.href`. The OS routes it to the correct installed app.
+Both modes build OS deep links (`claude-cli://open?q=…`, `cursor://anysphere.cursor-deeplink/prompt?text=…`, etc.). The component can copy prompts to clipboard when a tool lacks prompt-link support; static badges intentionally cannot, so they only target agents that accept the prompt in the URL.
 
 ## Installation
 
