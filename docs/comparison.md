@@ -2,6 +2,18 @@
 
 `open-in-agent` ships two integration modes with different capabilities.
 
+## Where Each Mode Fits
+
+| Surface | Example prompt | Recommended mode |
+|---------|----------------|------------------|
+| GitHub README | Set up this repo, install dependencies, run tests, and fix setup drift | Badge |
+| Tutorial or starter docs | Run this example app locally and correct outdated instructions | Badge |
+| CI dashboard | Reproduce this failed workflow from command, commit SHA, and logs | Component |
+| Error tracking page | Investigate this stack trace with release, route, and file context | Component |
+| Support console | Reproduce this customer ticket with account, flags, and plan context | Component |
+| Design system docs | Migrate deprecated components or tokens across the current repo | Component |
+| Release notes | Apply this migration guide to the current checkout | Badge or component |
+
 | Capability | React / npm component | Static badge |
 |------------|------------------------|--------------|
 | Best for | React, Next, dashboards, docs apps, product UI | GitHub READMEs, Markdown, static HTML |

@@ -6,8 +6,8 @@ Use the React/Next component when you want the full product surface: all agents,
 
 ```tsx
 <OpenInAgent
-  prompt="Install and configure PostgreSQL on this machine"
-  agents={['claude-cli', 'cursor', 'codex']}
+  prompt="Reproduce the failing checkout flow locally, inspect src/checkout/session.ts, and ship the smallest safe fix."
+  agents={['claude-cli', 'cursor', 'codex', 'windsurf']}
   theme="colorful"
 />
 ```
@@ -36,6 +36,18 @@ Covers both integration modes: the full React/Next component with all 17 agents 
 
 See the full comparison in the docs at `/comparison`.
 
+## Where to use it
+
+| Surface | Use it for | Best mode |
+|---------|------------|-----------|
+| GitHub README | "Open this repo in Claude Code and run the setup" | Badge |
+| Framework docs | Launch an example app with the right install/run steps | Badge or component |
+| CI dashboard | Reproduce a failed job locally with logs and commit SHA | Component |
+| Error tracking page | Send stack trace, release, route, and user-impact context | Component |
+| Internal admin tools | Open a support escalation with account, feature flag, and logs | Component |
+| Design system docs | Start a migration for a deprecated component or token | Component |
+| Changelog / release notes | Ask an agent to apply the migration guide to the current repo | Badge |
+
 ## Embed anywhere (no install)
 
 If you just want a badge in a README or a link in plain HTML, use the hosted service at `https://open-in-agent.anaskhaaan-28.workers.dev`. No npm, no React. Badges only support agents that can receive the prompt through the link itself, because a static image/link cannot copy to the system clipboard.
@@ -53,7 +65,7 @@ The badge image is hosted by the worker, but the link target should usually be t
 **HTML:**
 
 ```html
-<a href="claude-cli://open?q=Fix+the+failing+tests">
+<a href="claude-cli://open?q=Install%20dependencies%2C%20run%20the%20example%20app%2C%20and%20fix%20any%20setup%20issues">
   <img src="https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli" alt="Open in Claude Code" />
 </a>
 ```
@@ -109,25 +121,30 @@ import { OpenInAgent } from 'open-in-agent';
 
 // Single agent — plain button
 <OpenInAgent
-  prompt="Scaffold a Next.js app with TypeScript and Tailwind"
+  prompt="Set up this repo locally, run the test suite, and fix any setup or dependency issues you hit."
   agent="claude-cli"
 />
 
 // Multi-agent — split button, click left to open first agent, click chevron to pick
 <OpenInAgent
-  prompt="Debug this authentication issue"
+  prompt="Investigate the failing GitHub Actions job. Reproduce it locally, identify the root cause, and make the smallest safe fix."
   agents={['claude-cli', 'cursor', 'codex', 'windsurf']}
   theme="colorful"
 />
 
 // Default — Claude Code, no props required beyond the prompt
-<OpenInAgent prompt="Install and configure Redis" />
+<OpenInAgent prompt="Review the current diff for accessibility regressions and patch the highest-impact issues." />
 
 // Pass structured context + a result callback
 <OpenInAgent
-  prompt="Analyze the failing job and fix it"
-  payload={{ jobId: 'abc-123', errorCode: 500, log: 'OutOfMemoryError...' }}
-  callbackUrl="https://myapp.com/api/agent-results"
+  prompt="Investigate this production error and prepare a fix with regression coverage."
+  payload={{
+    issue: 'SENTRY-9281',
+    route: '/checkout',
+    release: '2026.05.07-4',
+    stack: 'TypeError: session.user is undefined',
+  }}
+  callbackUrl="https://myapp.com/api/agent-results/sentry-9281"
   agent="claude-cli"
 />
 ```
@@ -139,12 +156,14 @@ import { openInAgent, buildAgentUrl } from 'open-in-agent/core';
 
 // Navigate to the agent (copies prompt to clipboard for non-URL agents)
 const { url, copied } = await openInAgent('claude-cli', {
-  prompt: 'Set up a local Postgres database',
+  prompt: 'Open this monorepo, install dependencies, run pnpm test, and fix the first failing package.',
   cwd: '/home/user/myproject',
 });
 
 // Just get the URL without navigating
-const url = buildAgentUrl('cursor', { prompt: 'Review my recent git changes' });
+const url = buildAgentUrl('cursor', {
+  prompt: 'Review the current branch for risky auth changes before merge.',
+});
 ```
 
 ## Props
@@ -210,52 +229,69 @@ const url = buildAgentUrl('cursor', { prompt: 'Review my recent git changes' });
 
 ## Use cases
 
-**Install something — let the agent detect the OS**
+**README or docs: one-click local setup**
 
 ```tsx
 <OpenInAgent
-  prompt="Install and start PostgreSQL. First detect the OS (macOS / Linux / Windows distro) and use the correct package manager."
+  prompt="Set up this example locally. Install dependencies, create any required .env files from examples, run the app, and fix setup drift in the docs."
   agent="claude-cli"
 />
 ```
 
-**Debug or fix something locally**
+**CI failure: reproduce from build metadata**
 
 ```tsx
 <OpenInAgent
-  prompt="Run the test suite and fix any failing tests. Start with type errors."
+  prompt="Reproduce this CI failure locally, inspect the changed files, and fix the root cause without broad refactors."
+  payload={{
+    workflow: 'test.yml',
+    job: 'unit-tests',
+    sha: '8f14e45',
+    failingCommand: 'pnpm test --filter @acme/auth',
+  }}
   agents={['claude-cli', 'cursor', 'codex']}
 />
 ```
 
-**Pass structured context**
+**Production error: send issue context**
 
 ```tsx
 <OpenInAgent
-  prompt="Analyze the error below and fix the root cause"
-  payload={{ file: 'src/auth.ts', line: 47, error: 'TypeError: Cannot read property id of undefined' }}
+  prompt="Investigate this Sentry issue, add a regression test, and patch the smallest affected surface."
+  payload={{
+    issue: 'SENTRY-9281',
+    file: 'src/checkout/session.ts',
+    line: 47,
+    error: 'TypeError: session.user is undefined',
+  }}
   agent="claude-cli"
 />
 ```
 
-**Collect output via webhook**
+**Migration assistant: design system or framework docs**
 
 ```tsx
 <OpenInAgent
-  prompt="Run the benchmarks and report p95 latency for each endpoint"
-  callbackUrl="https://myapp.com/api/benchmark-results"
-  agent="codex"
+  prompt="Migrate usages of <OldButton> to <Button variant='primary'>. Update imports, preserve behavior, and run affected tests."
+  agents={['claude-cli', 'claude-vscode', 'cursor']}
+  label="Migrate button API"
 />
 ```
 
-**Custom button label and theme**
+**Support escalation: open with structured customer context**
 
 ```tsx
 <OpenInAgent
-  prompt="Review this PR for security issues"
+  prompt="Reproduce this customer issue locally, inspect feature flags and account state, and propose a fix or a clear next diagnostic."
+  payload={{
+    accountId: 'acct_123',
+    plan: 'enterprise',
+    flags: ['new-checkout', 'tax-v2'],
+    ticket: 'SUP-4812',
+  }}
   agent="claude-cli"
-  theme="mono"
-  label="Security review"
+  callbackUrl="https://myapp.com/api/support/SUP-4812/agent-result"
+  label="Investigate ticket"
 />
 ```
 

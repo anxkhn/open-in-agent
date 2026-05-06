@@ -6,8 +6,8 @@
 
 ```tsx
 <OpenInAgent
-  prompt="Install and configure PostgreSQL on this machine"
-  agents={['claude-cli', 'cursor', 'codex']}
+  prompt="Reproduce the failing checkout flow locally, inspect src/checkout/session.ts, and ship the smallest safe fix."
+  agents={['claude-cli', 'cursor', 'codex', 'windsurf']}
   theme="colorful"
 />
 ```
@@ -42,7 +42,7 @@ import { OpenInAgent } from 'open-in-agent';
 export function MyDocs() {
   return (
     <OpenInAgent
-      prompt="Install Redis on this machine. Detect the OS and use the correct package manager."
+      prompt="Set up this repo locally, run the test suite, and fix any setup or dependency issues you hit."
       agent="claude-cli"
     />
   );
@@ -50,9 +50,9 @@ export function MyDocs() {
 ```
 
 <div class="demo-row">
-  <AgentButton agent="claude-cli" prompt="Install and configure PostgreSQL on this machine" />
-  <AgentButton agent="cursor" prompt="Install and configure PostgreSQL on this machine" />
-  <AgentButton agent="codex" prompt="Install and configure PostgreSQL on this machine" />
+  <AgentButton agent="claude-cli" prompt="Set up this repo locally, run the test suite, and fix any setup or dependency issues you hit." />
+  <AgentButton agent="cursor" prompt="Review the current branch for risky auth changes before merge." />
+  <AgentButton agent="codex" prompt="Run the benchmark suite and summarize p95 latency regressions." />
 </div>
 
 ## React component
@@ -62,9 +62,9 @@ export function MyDocs() {
 Show a plain button for one specific agent:
 
 ```tsx
-<OpenInAgent prompt="Debug the failing auth tests" agent="claude-cli" />
-<OpenInAgent prompt="Debug the failing auth tests" agent="cursor" />
-<OpenInAgent prompt="Debug the failing auth tests" agent="codex" />
+<OpenInAgent prompt="Review the current diff for accessibility regressions and patch the highest-impact issues." agent="claude-cli" />
+<OpenInAgent prompt="Audit this route for unsafe auth assumptions and add focused tests." agent="cursor" />
+<OpenInAgent prompt="Run the affected tests and fix the checkout session regression." agent="codex" />
 ```
 
 ### Multi-agent split button
@@ -73,7 +73,7 @@ Show a split button: left side opens the first agent directly, the chevron opens
 
 ```tsx
 <OpenInAgent
-  prompt="Scaffold a Next.js 15 app with TypeScript and Tailwind"
+  prompt="Investigate the failing GitHub Actions job. Reproduce it locally, identify the root cause, and make the smallest safe fix."
   agents={['claude-cli', 'cursor', 'codex', 'windsurf']}
 />
 ```
@@ -83,7 +83,7 @@ Show a split button: left side opens the first agent directly, the chevron opens
 Omit both `agent` and `agents` to render a single Claude Code button:
 
 ```tsx
-<OpenInAgent prompt="Migrate the database schema to the latest version" />
+<OpenInAgent prompt="Apply the v3 SDK migration guide to this repo and run the affected tests." />
 ```
 
 ## Props
@@ -112,12 +112,14 @@ import { openInAgent, buildAgentUrl } from 'open-in-agent/core';
 
 // Navigate + clipboard fallback for non-URL agents
 const { url, copied } = await openInAgent('claude-cli', {
-  prompt: 'Set up a local Postgres database',
+  prompt: 'Open this monorepo, install dependencies, run pnpm test, and fix the first failing package.',
   cwd: '/home/user/project',
 });
 
 // Just build the URL
-const url = buildAgentUrl('cursor', { prompt: 'Review my recent git changes' });
+const url = buildAgentUrl('cursor', {
+  prompt: 'Review the current branch for risky auth changes before merge.',
+});
 ```
 
 ## Themes
@@ -144,64 +146,111 @@ Three built-in themes:
 
 ## Use cases
 
-### Install anything, OS-aware
+### README or docs: one-click local setup
 
-Instead of shipping per-OS install instructions, pass a natural language prompt and let the agent figure it out:
+Add a button beside example apps, starter kits, or integration guides:
 
 ```tsx
 <OpenInAgent
-  prompt="Install Redis on this machine. First detect the OS (macOS / Ubuntu / Fedora / Windows). Use the correct package manager and verify the service is running."
+  prompt="Set up this example locally. Install dependencies, create any required .env files from examples, run the app, and fix setup drift in the docs."
   agents={['claude-cli', 'claude-vscode', 'codex']}
-  label="Install Redis"
+  label="Run this example"
 />
 ```
 
-### Pass structured context
+For Markdown-only docs, use a badge:
 
-Add a `payload` for structured data the agent should see alongside the prompt:
+```md
+[![Open in Claude Code](https://open-in-agent.anaskhaaan-28.workers.dev/badge/claude-cli?label=Run%20example)](claude-cli://open?q=Set%20up%20this%20example%20locally%20and%20fix%20setup%20drift)
+```
+
+### CI failure dashboards
+
+Send the failing workflow, command, and commit with the prompt:
 
 ```tsx
 <OpenInAgent
-  prompt="The test below is failing. Identify the root cause and fix it."
+  prompt="Reproduce this CI failure locally, inspect the changed files, and fix the root cause without broad refactors."
   payload={{
-    file: 'src/auth/token.test.ts',
-    error: "Expected 'Bearer abc' but received undefined",
+    workflow: 'test.yml',
+    job: 'unit-tests',
+    sha: '8f14e45',
+    failingCommand: 'pnpm test --filter @acme/auth',
+  }}
+  agents={['claude-cli', 'cursor', 'codex']}
+  label="Fix failed job"
+/>
+```
+
+### Error tracking and observability
+
+Open an agent from a Sentry, Datadog, or internal incident page with stack and release context:
+
+```tsx
+<OpenInAgent
+  prompt="Investigate this production error, add a regression test, and patch the smallest affected surface."
+  payload={{
+    issue: 'SENTRY-9281',
+    route: '/checkout',
+    release: '2026.05.07-4',
+    file: 'src/checkout/session.ts',
     line: 47,
+    error: 'TypeError: session.user is undefined',
   }}
   agent="claude-cli"
 />
 ```
 
-The payload is appended as a JSON block inside the prompt string — no extra API surface.
+### Support escalations
 
-### Collect results via webhook
+Use it in internal tools where the agent needs account, flag, and ticket context:
 
 ```tsx
 <OpenInAgent
-  prompt="Run the full benchmark suite and report p95 latency per endpoint"
-  callbackUrl="https://myapp.com/api/agent-results"
-  agent="codex"
-  label="Run benchmarks"
+  prompt="Reproduce this customer issue locally, inspect feature flags and account state, and propose a fix or a clear next diagnostic."
+  payload={{
+    accountId: 'acct_123',
+    plan: 'enterprise',
+    flags: ['new-checkout', 'tax-v2'],
+    ticket: 'SUP-4812',
+  }}
+  callbackUrl="https://myapp.com/api/support/SUP-4812/agent-result"
+  agent="claude-cli"
+  label="Investigate ticket"
 />
 ```
 
-The `callbackUrl` is appended as a plain-English instruction: *"When the task is complete, POST the result to …"*
+### Design system and framework migrations
+
+```tsx
+<OpenInAgent
+  prompt="Migrate usages of <OldButton> to <Button variant='primary'>. Update imports, preserve behavior, and run affected tests."
+  agents={['claude-cli', 'claude-vscode', 'cursor']}
+  label="Migrate button API"
+/>
+```
+
+### Performance investigations
+
+Ask the agent to run repeatable checks and report back through a webhook:
+
+```tsx
+<OpenInAgent
+  prompt="Run the benchmark suite three times, compare p95 latency to the baseline, and identify the likely regression."
+  payload={{ baselineSha: '4db1c7a', candidateSha: '8f14e45' }}
+  callbackUrl="https://myapp.com/api/perf-runs/checkout-9281"
+  agent="codex"
+  label="Investigate latency"
+/>
+```
 
 ### Custom label and style
 
 ```tsx
 <OpenInAgent
-  prompt="Security-review this PR for OWASP top-10 vulnerabilities"
-  agent="claude-cli"
-  theme="mono"
-  label="Security review"
-/>
-
-<OpenInAgent
-  prompt="…"
+  prompt="Review this PR for OWASP top-10 and dependency-risk issues. Patch obvious problems and leave notes for anything that needs product input."
   agent="cursor"
   theme="inherit"
-  showIcon={false}
-  style={{ borderRadius: '9999px' }}
+  label="Security review"
 />
 ```

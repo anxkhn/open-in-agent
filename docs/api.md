@@ -39,7 +39,7 @@ Navigates to the agent's deep link and returns the result. Web agents (bolt.new)
 
 ```ts
 const { url, copied } = await openInAgent('claude-cli', {
-  prompt: 'Set up a local Postgres database',
+  prompt: 'Open this monorepo, install dependencies, run pnpm test, and fix the first failing package.',
   cwd: '/home/user/project',
 });
 ```
@@ -60,7 +60,9 @@ const { url, copied } = await openInAgent('claude-cli', {
 Builds the deep link URL without navigating.
 
 ```ts
-const url = buildAgentUrl('cursor', { prompt: 'Review my recent git changes' });
+const url = buildAgentUrl('cursor', {
+  prompt: 'Review the current branch for risky auth changes before merge.',
+});
 ```
 
 **Returns:** `string`
@@ -73,8 +75,13 @@ Returns the fully assembled prompt string (with `payload` JSON block and `callba
 
 ```ts
 const text = getEffectivePrompt({
-  prompt: 'Fix the failing test',
-  payload: { file: 'auth.test.ts', line: 47 },
+  prompt: 'Investigate this production checkout error and add regression coverage.',
+  payload: {
+    issue: 'SENTRY-9281',
+    route: '/checkout',
+    file: 'src/checkout/session.ts',
+    line: 47,
+  },
 });
 ```
 

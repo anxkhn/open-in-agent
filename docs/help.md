@@ -6,7 +6,7 @@ layout: page
 
 # Help
 
-Build either integration mode live: a full React component for apps, or a constrained badge for Markdown and static pages.
+Build either integration mode live: a full React component for product surfaces like CI dashboards and support tools, or a compact badge for READMEs, migration guides, tutorials, and static pages.
 
 </div>
 

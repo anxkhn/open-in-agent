@@ -10,14 +10,14 @@ const AGENTS = ALL_AGENT_IDS.map((id) => ({
 
 const FEATURES = [
   {
-    title: '17 agents, one API',
-    body: 'Claude Code, Cursor, Codex, Windsurf, JetBrains, Bolt.new, VS Code, Zed, Warp, and more. Eight agents pass the prompt directly via URL; the rest copy it to clipboard.',
+    title: 'Open from real workflows',
+    body: 'Put agent buttons in CI dashboards, Sentry issues, support tickets, migration guides, README setup sections, and internal admin tools.',
     link: '/agents',
-    linkText: 'See all agents',
+    linkText: 'See supported agents',
   },
   {
     title: 'Prompt, payload, callback',
-    body: 'Pass a natural language task, structured JSON context, and a webhook URL for results. The package assembles them into the right format for each agent automatically.',
+    body: 'Send the task plus structured context like failing commands, stack traces, account IDs, release SHAs, and a webhook URL for results.',
     link: '/guide#use-cases',
     linkText: 'See use cases',
   },
@@ -29,7 +29,7 @@ const FEATURES = [
   },
   {
     title: 'Badge embeds, no install',
-    body: 'Use the hosted service to embed agent badges in GitHub READMEs, HTML pages, or anywhere else. No npm, no React — just a URL.',
+    body: 'Use hosted badges for READMEs, changelogs, migration guides, tutorial pages, and example apps. No npm, no React — just a direct deep link.',
     link: '/help',
     linkText: 'Open builder',
   },
@@ -49,24 +49,33 @@ const FEATURES = [
 
 const CODE = `import { OpenInAgent } from 'open-in-agent'
 
-// Single agent
+// CI failure dashboard
 <OpenInAgent
-  prompt="Scaffold a Next.js app with TypeScript"
-  agent="claude-cli"
+  prompt="Reproduce this CI failure locally and fix the root cause."
+  payload={{
+    workflow: 'test.yml',
+    command: 'pnpm test --filter @acme/auth',
+    sha: '8f14e45',
+  }}
+  agents={['claude-cli', 'cursor', 'codex']}
 />
 
-// Multi-agent picker
+// Sentry or observability issue page
 <OpenInAgent
-  prompt="Debug the failing auth tests"
-  agents={['claude-cli', 'cursor', 'codex']}
-  theme="colorful"
+  prompt="Investigate this production checkout error."
+  payload={{
+    issue: 'SENTRY-9281',
+    route: '/checkout',
+    release: '2026.05.07-4',
+  }}
+  callbackUrl="https://app.example.com/api/agent-results"
 />
 
 // Vanilla JS
 import { buildAgentUrl } from 'open-in-agent/core'
 
 const url = buildAgentUrl('claude-cli', {
-  prompt: 'Fix the memory leak in worker.ts',
+  prompt: 'Set up this example locally and fix setup drift.',
   cwd: '/home/user/myproject',
 })`;
 </script>
@@ -83,9 +92,9 @@ const url = buildAgentUrl('claude-cli', {
           Open tasks in<br>AI agents.
         </h1>
         <p class="hero-sub">
-          A React button and vanilla JS utility that opens Claude Code, Cursor,
-          Codex, Windsurf, and 13&nbsp;more AI coding agents via OS deep links
-          — with your prompt pre-filled.
+          A component library, vanilla JS utility, and hosted badge service for
+          opening Claude Code, Cursor, Codex, Windsurf, and 13&nbsp;more agents
+          with the task context already filled in.
         </p>
         <div class="hero-actions">
           <a href="/guide" class="btn-primary">Get started</a>
@@ -113,9 +122,9 @@ const url = buildAgentUrl('claude-cli', {
           <div class="section-eyebrow">How it works</div>
           <h2>One component.<br>Any agent.</h2>
           <p>
-            Drop <code>OpenInAgent</code> into your docs or dashboard. It constructs
-            the correct OS deep link for each agent and fires it — the user sees
-            the prompt pre-filled and just presses Enter.
+            Drop <code>OpenInAgent</code> into a CI dashboard, error page,
+            support console, docs site, or internal migration tool. It builds the
+            correct OS deep link and opens the agent with the task already filled in.
           </p>
           <p>
             Agents that don't accept a prompt URL get it copied to clipboard

@@ -8,7 +8,7 @@ const WORKER = 'https://open-in-agent.anaskhaaan-28.workers.dev';
 type Tab = 'embed' | 'react';
 const tab = ref<Tab>('embed');
 
-const prompt  = ref('Fix the failing tests in src/auth.ts');
+const prompt  = ref('Reproduce the failing checkout flow locally, inspect src/checkout/session.ts, and ship the smallest safe fix.');
 const cwd     = ref('');
 const copied  = ref<string | null>(null);
 
