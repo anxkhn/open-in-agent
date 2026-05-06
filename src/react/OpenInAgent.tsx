@@ -11,6 +11,8 @@ import { getAgentIconSvg } from '../icons';
 import { getButtonStyles } from '../themes';
 import type { AgentId, OpenOptions, Theme } from '../types';
 
+const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
 interface OpenInAgentProps extends OpenOptions {
   /**
    * Single agent to use. Shows a plain button that opens the specified agent.
@@ -32,6 +34,22 @@ interface OpenInAgentProps extends OpenOptions {
   style?: CSSProperties;
   /** Called after the deep link / web URL is triggered. */
   onOpen?: (agent: AgentId, url: string, copied: boolean) => void;
+}
+
+function usePrefersReducedMotion() {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(media.matches);
+
+    const handleChange = () => setPrefersReducedMotion(media.matches);
+    media.addEventListener?.('change', handleChange);
+    return () => media.removeEventListener?.('change', handleChange);
+  }, []);
+
+  return prefersReducedMotion;
 }
 
 function ChevronIcon() {
@@ -130,9 +148,16 @@ function SingleAgentButton({
   splitRight?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const def = AGENTS[agentId];
   const styles = getButtonStyles(theme, def.color, def.textColor);
   const iconColor = theme === 'colorful' ? def.color : undefined;
+  const interactiveTransform = pressed
+    ? 'scale(0.97)'
+    : hovered
+    ? 'translateY(-1px)'
+    : undefined;
 
   return (
     <button
@@ -147,14 +172,21 @@ function SingleAgentButton({
           ? {
               backgroundColor: theme === 'colorful' ? '#f4f4f5' : undefined,
               opacity: theme === 'colorful' ? undefined : 0.88,
-              transform: 'translateY(-1px)',
             }
           : {}),
+        transform: prefersReducedMotion ? undefined : interactiveTransform,
+        transition: prefersReducedMotion ? 'none' : styles.button.transition,
         ...style,
       }}
       onClick={() => triggerAgent(agentId, options, onOpen)}
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseLeave={() => {
+        setHovered(false);
+        setPressed(false);
+      }}
+      onMouseDown={() => setPressed(true)}
+      onMouseUp={() => setPressed(false)}
+      onBlur={() => setPressed(false)}
       aria-label={label ?? `Open in ${def.name}`}
     >
       {showIcon && <AgentIcon svgString={getAgentIconSvg(agentId, theme)} color={iconColor} />}
@@ -173,11 +205,30 @@ function AgentDropdown({
   onSelect: (agentId: AgentId) => void;
 }) {
   const [hoveredId, setHoveredId] = useState<AgentId | null>(null);
+  const [entered, setEntered] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const primaryId = agentIds[0];
   const styles = getButtonStyles(theme, AGENTS[primaryId].color, AGENTS[primaryId].textColor);
 
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setEntered(true);
+      return;
+    }
+    const frame = requestAnimationFrame(() => setEntered(true));
+    return () => cancelAnimationFrame(frame);
+  }, [prefersReducedMotion]);
+
   return (
-    <div role="menu" style={styles.dropdown}>
+    <div
+      role="menu"
+      style={{
+        ...styles.dropdown,
+        opacity: entered ? 1 : 0,
+        transform: entered ? 'translateY(0) scale(1)' : 'translateY(-4px) scale(0.98)',
+        transition: prefersReducedMotion ? 'none' : `opacity 160ms ${EASE_OUT}, transform 160ms ${EASE_OUT}`,
+      }}
+    >
       {agentIds.map((id) => {
         const def = AGENTS[id];
         return (
@@ -188,6 +239,8 @@ function AgentDropdown({
             style={{
               ...styles.dropdownItem,
               ...(hoveredId === id ? styles.dropdownItemHover : {}),
+              transform: hoveredId === id && !prefersReducedMotion ? 'translateX(2px)' : undefined,
+              transition: prefersReducedMotion ? 'none' : styles.dropdownItem.transition,
             }}
             onClick={() => onSelect(id)}
             onMouseEnter={() => setHoveredId(id)}
@@ -231,6 +284,7 @@ export function OpenInAgent({
 }: OpenInAgentProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const options: OpenOptions = useMemo(
     () => ({ prompt, payload, callbackUrl, cwd }),
@@ -303,6 +357,7 @@ export function OpenInAgent({
           minWidth: 36,
           padding: '8px',
           justifyContent: 'center',
+          transition: prefersReducedMotion ? 'none' : styles.button.transition,
         }}
         onClick={() => setOpen((v) => !v)}
         aria-label="Choose agent"

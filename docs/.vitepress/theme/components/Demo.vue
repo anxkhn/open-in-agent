@@ -207,7 +207,7 @@ function openSplit(agent: AgentId) {
   font-size: 0.8rem;
   font-family: 'JetBrains Mono', monospace;
   cursor: pointer;
-  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+  transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
 }
 
 .theme-opt.active {
@@ -215,6 +215,8 @@ function openSplit(agent: AgentId) {
   color: var(--vp-c-bg);
   border-color: var(--vp-c-text-1);
 }
+
+.theme-opt:active { transform: scale(0.97); }
 
 .last-opened {
   font-family: 'JetBrains Mono', monospace;
@@ -314,10 +316,11 @@ function openSplit(agent: AgentId) {
   cursor: pointer;
   display: flex;
   align-items: center;
-  transition: opacity 0.15s;
+  transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
 }
 
 .split-chevron:hover { opacity: 0.7; }
+.split-chevron:active { transform: scale(0.97); }
 
 .split-dropdown {
   position: absolute;
@@ -330,6 +333,8 @@ function openSplit(agent: AgentId) {
   z-index: 50;
   min-width: 180px;
   overflow: hidden;
+  transform-origin: top left;
+  animation: dropdown-enter var(--motion-ui) var(--motion-ease-out);
 }
 
 .split-item {
@@ -345,10 +350,15 @@ function openSplit(agent: AgentId) {
   font-family: 'Instrument Sans', sans-serif;
   color: var(--vp-c-text-1);
   cursor: pointer;
-  transition: background 0.1s;
+  transition: background-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
 }
 
-.split-item:hover { background: var(--vp-c-bg-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .split-item:hover {
+    background: var(--vp-c-bg-soft);
+    transform: translateX(2px);
+  }
+}
 
 .split-logo {
   width: 22px;
@@ -384,6 +394,15 @@ function openSplit(agent: AgentId) {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  transition: border-color var(--motion-ui) var(--motion-ease), box-shadow var(--motion-ui) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .agent-tile:hover {
+    border-color: var(--vp-c-brand-1);
+    box-shadow: 0 0 0 3px var(--vp-c-brand-soft);
+    transform: translateY(-2px);
+  }
 }
 
 .agent-tile-scheme {
@@ -438,6 +457,37 @@ function openSplit(agent: AgentId) {
   padding: 2px 8px;
   border-radius: 4px;
   word-break: break-all;
+}
+
+@keyframes dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-opt,
+  .split-chevron,
+  .split-item,
+  .agent-tile {
+    transition: none;
+  }
+
+  .split-dropdown {
+    animation: none;
+  }
+
+  .theme-opt:active,
+  .split-chevron:active,
+  .split-item:hover,
+  .agent-tile:hover {
+    transform: none;
+  }
 }
 
 @media (max-width: 640px) {

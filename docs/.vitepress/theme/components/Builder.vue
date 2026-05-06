@@ -350,7 +350,7 @@ const reactPreviewLabel = computed(() => reactLabel.value || undefined);
   cursor: pointer;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
 }
 
 .tab.active {
@@ -393,11 +393,13 @@ textarea, input {
   resize: vertical;
   width: 100%;
   box-sizing: border-box;
+  transition: border-color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease);
 }
 
 textarea:focus, input:focus {
   outline: none;
   border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 3px var(--vp-c-brand-soft);
 }
 
 .pill-grid {
@@ -421,13 +423,23 @@ textarea:focus, input:focus {
   font-weight: 500;
   font-family: 'Instrument Sans', sans-serif;
   cursor: pointer;
-  transition: background-color 0.12s, border-color 0.12s, color 0.12s, transform 0.12s;
+  transition:
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease-out),
+    box-shadow var(--motion-fast) var(--motion-ease);
 }
 
-.pill:hover {
-  background: var(--vp-c-bg);
-  border-color: var(--agent-color);
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover {
+    background: var(--vp-c-bg);
+    border-color: var(--agent-color);
+    transform: translateY(-1px);
+  }
 }
+
+.pill:active { transform: scale(0.97); }
 
 .pill.active {
   background: var(--vp-c-bg);
@@ -479,7 +491,7 @@ textarea:focus, input:focus {
   font-size: 0.82rem;
   font-family: 'Instrument Sans', sans-serif;
   cursor: pointer;
-  transition: background-color 0.12s, color 0.12s;
+  transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
 }
 
 .seg-opt:last-child { border-right: none; }
@@ -514,13 +526,14 @@ textarea:focus, input:focus {
   font-weight: 500;
   font-family: 'Instrument Sans', sans-serif;
   cursor: pointer;
-  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+  transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
 }
 
 .mini-action:hover {
   background: var(--vp-c-bg-soft);
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-brand-1);
+  transform: translateY(-1px);
 }
 
 .advanced-grid {
@@ -554,6 +567,7 @@ textarea:focus, input:focus {
   border: 1px solid var(--vp-c-divider);
   border-radius: 10px;
   background: var(--vp-c-bg-soft);
+  animation: panel-enter var(--motion-page) var(--motion-ease-out);
 }
 
 .preview-row {
@@ -578,13 +592,17 @@ textarea:focus, input:focus {
   color: var(--vp-c-text-1) !important;
   background: var(--vp-c-bg);
   text-decoration: none !important;
-  transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+  transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
 }
 
-.test-btn:hover {
-  background: var(--vp-c-bg-soft);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .test-btn:hover {
+    background: var(--vp-c-bg-soft);
+    transform: translateY(-1px);
+  }
 }
+
+.test-btn:active { transform: scale(0.97); }
 
 .react-grid {
   display: grid;
@@ -613,6 +631,7 @@ textarea:focus, input:focus {
   border: 1px solid var(--vp-c-divider);
   border-radius: 8px;
   background: var(--vp-c-bg-soft);
+  transition: border-color var(--motion-ui) var(--motion-ease), box-shadow var(--motion-ui) var(--motion-ease);
 }
 
 .multi-preview {
@@ -635,6 +654,7 @@ textarea:focus, input:focus {
   border-radius: 0 6px 6px 0;
   background: var(--vp-c-bg-elv);
   color: var(--vp-c-text-2);
+  transition: background-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
 }
 
 .snippet {
@@ -666,10 +686,11 @@ textarea:focus, input:focus {
   color: var(--vp-c-text-2);
   font-size: 0.72rem;
   cursor: pointer;
-  transition: border-color 0.12s, color 0.12s;
+  transition: border-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
 }
 
 .copy-btn:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
+.copy-btn:active { transform: scale(0.97); }
 
 pre {
   margin: 0;
@@ -707,6 +728,45 @@ pre code {
   background: var(--vp-c-bg-mute);
   padding: 1px 5px;
   border-radius: 3px;
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  textarea,
+  input,
+  .pill,
+  .seg-opt,
+  .mini-action,
+  .test-btn,
+  .preview-stage,
+  .preview-chevron,
+  .copy-btn {
+    transition: none;
+  }
+
+  .output-panel {
+    animation: none;
+  }
+
+  .pill:hover,
+  .pill:active,
+  .mini-action:hover,
+  .test-btn:hover,
+  .test-btn:active,
+  .copy-btn:active {
+    transform: none;
+  }
 }
 
 @media (max-width: 700px) {

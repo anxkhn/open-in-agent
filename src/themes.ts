@@ -17,6 +17,8 @@ export function getButtonStyles(
   _agentColor: string,
   _agentTextColor: string,
 ): ButtonStyles {
+  const ease = 'ease';
+  const easeOut = 'cubic-bezier(0.16, 1, 0.3, 1)';
   const base: ButtonStyles = {
     container: {
       position: 'relative',
@@ -34,7 +36,7 @@ export function getButtonStyles(
       textDecoration: 'none',
       outline: 'none',
       boxSizing: 'border-box',
-      transition: 'background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease',
+      transition: `background-color 150ms ${ease}, border-color 150ms ${ease}, transform 120ms ${easeOut}, opacity 120ms ${ease}`,
     },
     iconWrapper: {
       display: 'flex',
@@ -66,6 +68,7 @@ export function getButtonStyles(
       overflow: 'hidden',
       padding: '4px',
       boxShadow: '0 8px 24px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08)',
+      transformOrigin: 'top left',
     },
     dropdownItem: {
       display: 'flex',
@@ -110,7 +113,7 @@ export function getButtonStyles(
         padding: '8px 10px',
         fontSize: '13px',
         fontFamily: 'inherit',
-        transition: 'background-color 0.12s ease',
+        transition: `background-color 120ms ${ease}, transform 120ms ${easeOut}`,
       },
       dropdownItemHover: {
         backgroundColor: '#f4f4f5',
@@ -146,7 +149,7 @@ export function getButtonStyles(
         padding: '9px 14px',
         fontSize: '12px',
         fontFamily: '"ui-monospace", "SFMono-Regular", "Menlo", "Consolas", monospace',
-        transition: 'background-color 0.12s ease',
+        transition: `background-color 120ms ${ease}, transform 120ms ${easeOut}`,
       },
       dropdownItemHover: {
         backgroundColor: '#1e1e1e',
@@ -182,7 +185,7 @@ export function getButtonStyles(
       padding: '0.4em 0.8em',
       fontSize: 'inherit',
       fontFamily: 'inherit',
-      transition: 'background-color 0.12s ease',
+      transition: `background-color 120ms ${ease}, transform 120ms ${easeOut}`,
     },
     dropdownItemHover: {
       backgroundColor: 'rgba(128,128,128,0.1)',

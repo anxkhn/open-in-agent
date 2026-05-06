@@ -274,6 +274,7 @@ const url = buildAgentUrl('claude-cli', {
   text-transform: uppercase;
   color: var(--vp-c-text-3);
   margin-bottom: 20px;
+  animation: hero-enter var(--motion-page) var(--motion-ease-out) both;
 }
 
 .hero-heading {
@@ -285,6 +286,7 @@ const url = buildAgentUrl('claude-cli', {
   letter-spacing: -0.04em;
   color: var(--vp-c-text-1);
   margin: 0 0 24px;
+  animation: hero-enter var(--motion-page) var(--motion-ease-out) 60ms both;
 }
 
 .hero-sub {
@@ -293,6 +295,7 @@ const url = buildAgentUrl('claude-cli', {
   color: var(--vp-c-text-2);
   max-width: 540px;
   margin: 0 0 36px;
+  animation: hero-enter var(--motion-page) var(--motion-ease-out) 120ms both;
 }
 
 .hero-actions {
@@ -301,6 +304,7 @@ const url = buildAgentUrl('claude-cli', {
   align-items: center;
   flex-wrap: wrap;
   margin-bottom: 72px;
+  animation: hero-enter var(--motion-page) var(--motion-ease-out) 180ms both;
 }
 
 /* ─── Buttons ─────────────────────────────────────────────────── */
@@ -314,14 +318,18 @@ const url = buildAgentUrl('claude-cli', {
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none !important;
-  transition: background 0.15s, transform 0.12s;
+  transition: background-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
   letter-spacing: -0.01em;
 }
 
-.btn-primary:hover {
-  background: var(--vp-c-brand-2);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background: var(--vp-c-brand-2);
+    transform: translateY(-1px);
+  }
 }
+
+.btn-primary:active { transform: scale(0.97); }
 
 .btn-ghost {
   display: inline-block;
@@ -333,15 +341,19 @@ const url = buildAgentUrl('claude-cli', {
   font-size: 0.9rem;
   font-weight: 500;
   text-decoration: none !important;
-  transition: border-color 0.15s, color 0.15s, transform 0.12s;
+  transition: border-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
   letter-spacing: -0.01em;
 }
 
-.btn-ghost:hover {
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1) !important;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover {
+    border-color: var(--vp-c-brand-1);
+    color: var(--vp-c-brand-1) !important;
+    transform: translateY(-1px);
+  }
 }
+
+.btn-ghost:active { transform: scale(0.97); }
 
 .btn-sm {
   padding: 8px 18px;
@@ -385,6 +397,7 @@ const url = buildAgentUrl('claude-cli', {
   padding: 14px 0;
   width: max-content;
   animation: scroll-strip 40s linear infinite;
+  will-change: transform;
 }
 
 @keyframes scroll-strip {
@@ -447,7 +460,7 @@ const url = buildAgentUrl('claude-cli', {
   color: var(--vp-c-brand-1);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.15s;
+  transition: border-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
 }
 
 .code-links a:hover {
@@ -458,6 +471,15 @@ const url = buildAgentUrl('claude-cli', {
   border: 1px solid var(--vp-c-divider);
   border-radius: 10px;
   overflow: hidden;
+  transition: border-color var(--motion-ui) var(--motion-ease), box-shadow var(--motion-ui) var(--motion-ease), transform var(--motion-ui) var(--motion-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .code-block-wrap:hover {
+    border-color: var(--vp-c-brand-1);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.10);
+    transform: translateY(-2px);
+  }
 }
 
 .code-chrome {
@@ -523,6 +545,14 @@ const url = buildAgentUrl('claude-cli', {
   border-radius: 7px;
   flex: 1;
   min-width: 180px;
+  transition: border-color var(--motion-ui) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .install-cmd:hover {
+    border-color: var(--vp-c-brand-1);
+    transform: translateY(-1px);
+  }
 }
 
 .install-cmd code {
@@ -568,11 +598,14 @@ const url = buildAgentUrl('claude-cli', {
   background: var(--vp-c-bg-elv);
   border-right: 1px solid var(--vp-c-divider);
   border-bottom: 1px solid var(--vp-c-divider);
-  transition: background 0.15s;
+  transition: background-color var(--motion-ui) var(--motion-ease), transform var(--motion-fast) var(--motion-ease-out);
 }
 
-.feature-card:hover {
-  background: var(--vp-c-bg-soft);
+@media (hover: hover) and (pointer: fine) {
+  .feature-card:hover {
+    background: var(--vp-c-bg-soft);
+    transform: translateY(-2px);
+  }
 }
 
 .feature-card:nth-child(3n) {
@@ -646,6 +679,14 @@ const url = buildAgentUrl('claude-cli', {
 .embed-badge {
   height: 24px;
   border-radius: 4px;
+  transition: transform var(--motion-fast) var(--motion-ease-out), filter var(--motion-fast) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .embed-badge:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+  }
 }
 
 .embed-code {
@@ -662,6 +703,52 @@ const url = buildAgentUrl('claude-cli', {
   font-size: 0.78rem;
   color: var(--vp-c-text-2);
   white-space: pre;
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-label,
+  .hero-heading,
+  .hero-sub,
+  .hero-actions {
+    animation: none;
+  }
+
+  .agent-strip {
+    animation: none;
+    will-change: auto;
+  }
+
+  .btn-primary,
+  .btn-ghost,
+  .code-links a,
+  .code-block-wrap,
+  .install-cmd,
+  .feature-card,
+  .embed-badge {
+    transition: none;
+  }
+
+  .btn-primary:hover,
+  .btn-primary:active,
+  .btn-ghost:hover,
+  .btn-ghost:active,
+  .code-block-wrap:hover,
+  .install-cmd:hover,
+  .feature-card:hover,
+  .embed-badge:hover {
+    transform: none;
+  }
 }
 
 /* ─── Responsive ──────────────────────────────────────────────── */

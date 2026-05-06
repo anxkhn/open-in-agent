@@ -71,14 +71,21 @@ async function handleClick() {
   font-family: 'Instrument Sans', sans-serif;
   letter-spacing: 0;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+  transition:
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease-out),
+    opacity var(--motion-fast) var(--motion-ease);
   white-space: nowrap;
   line-height: 1;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
-.agent-btn:hover { transform: translateY(-1px); }
-.agent-btn:active { transform: translateY(0); }
+@media (hover: hover) and (pointer: fine) {
+  .agent-btn:hover { transform: translateY(-1px); }
+}
+
+.agent-btn:active { transform: scale(0.97); }
 
 .theme-colorful {
   background: var(--vp-c-bg);
@@ -134,5 +141,16 @@ async function handleClick() {
 .clipboard-hint {
   display: inline-flex;
   align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-btn {
+    transition: none;
+  }
+
+  .agent-btn:hover,
+  .agent-btn:active {
+    transform: none;
+  }
 }
 </style>
