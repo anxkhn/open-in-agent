@@ -23,6 +23,7 @@ export default defineConfig({
       { text: 'Guide', link: '/guide' },
       { text: 'Agents', link: '/agents' },
       { text: 'API', link: '/api' },
+      { text: 'Demo', link: '/demo' },
       { text: 'Builder', link: '/builder' },
       {
         text: 'npm',
@@ -53,7 +54,8 @@ export default defineConfig({
         items: [
           { text: 'All agents', link: '/agents' },
           { text: 'API reference', link: '/api' },
-          { text: 'Badge builder', link: '/builder' },
+          { text: 'Demo', link: '/demo' },
+          { text: 'Builder', link: '/builder' },
         ],
       },
     ],
